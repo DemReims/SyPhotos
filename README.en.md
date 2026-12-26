@@ -4,7 +4,17 @@
 
 ![Library](docs/phototheque.jpg)
 
-*Every picture on this page is generated: no real photos.*
+*Demo: this family does not exist. The people were created by an AI, landscapes and pets are free photos from [StockSnap](https://stocksnap.io), and names, dates and places are made up. The interface is in French for now. [Credits](LICENCES-TIERCES.md#images-de-la-présentation--pictures-on-the-project-page)*
+
+**In short**
+
+- **Find** a photo by person, pet, object, place, tag or date.
+- **Protect** intimate photos before sharing anything with family.
+- **Tidy up**: duplicates, failed shots, undated scans, file names.
+- **Keep everything at home**: analysis runs on your NAS, with no subscription and no account.
+
+> [!TIP]
+> **Everyone can contribute.** An idea, a problem, a translation, a test on your NAS or some code: [share it here](../../issues/new/choose), no programming needed. [How to contribute](CONTRIBUTING.md)
 
 SyPhotos was **created with the help of [Claude](https://claude.com) to go beyond the limits of the native** Synology Photos app. You keep uploading with Synology's own tool; SyPhotos reads the same folders and adds a fuller interface and advanced features.
 
@@ -23,21 +33,35 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **People.** The NAS finds faces and groups the ones that look alike. Name someone once and the name applies to their other photos. When unsure, it asks "Is this Camille?": answer yes, no or skip. **Quick check** shows all the faces suggested for one person at once. You can fix a misplaced face, merge two groups or hide someone. If you enter a birth date, nobody is recognised in a photo taken before it.
 
+<p align="center"><img src="docs/questions.jpg" width="820" alt="Is this Zoé? and upcoming birthdays"><br><em>"Is this Zoé?" and upcoming birthdays</em></p>
+
+<p align="center"><img src="docs/personnes.jpg" width="820" alt="People: portraits and family links"><br><em>People: portraits and family links</em></p>
+
 **A person's page.** Birth date and age, first and last photo, closest people, next birthday and family links: enter "child" or "partner" and the app works out grandparents, cousins and in-laws. **Over the years** plays one portrait per year.
+
+<p align="center"><img src="docs/fiche.jpg" width="820" alt="A person's page"><br><em>A person's page</em></p>
 
 **Pets.** The NAS finds animals and groups photos of the same companion, which you can name. Two animals of the same breed may be mixed up; a few clicks fix it.
 
+<p align="center"><img src="docs/animaux.jpg" width="820" alt="Pets"><br><em>Pets</em></p>
+
 **Objects and scenes.** Nearly 300 words are recognised without any labelling: beach, cake, bike, Christmas tree, document… Add your own, and remove a photo that does not belong. The words are in French for now.
+
+<p align="center"><img src="docs/objets.jpg" width="820" alt="Objects and scenes"><br><em>Objects and scenes</em></p>
 
 **Places.** Positions stored in your photos become towns and countries, shown as a list or on a map. Everything is worked out locally: no position is sent anywhere. Places can be renamed, for example "Grandma's".
 
+<p align="center"><img src="docs/carte.jpg" width="820" alt="Places on the map"><br><em>Places on the map</em></p>
+
 **Tags.** Those from Synology Photos are imported. Add tags to one photo or a whole selection, rename, merge or delete them. Recognised people become automatic tags.
+
+<p align="center"><img src="docs/informations.jpg" width="820" alt="An open photo with date, place, tags and faces"><br><em>An open photo with date, place, tags and faces</em></p>
 
 **Combined filters.** Mix people, objects, place, years and type. For example: Camille and Léo, at the beach, in Nice, between 2019 and 2021.
 
-**Favourites and videos.** A heart puts a photo in Favourites, separate for each account. Videos have their own page, and Live Photos stay attached to their picture.
+<p align="center"><img src="docs/filtres.jpg" width="820" alt="Combined filters: here, every photo of Zoé"><br><em>Combined filters: one person, at the beach</em></p>
 
-![People](docs/personnes.jpg)
+**Favourites and videos.** A heart puts a photo in Favourites, separate for each account. Videos have their own page, and Live Photos stay attached to their picture.
 
 ### Intimate and private photos
 
@@ -45,7 +69,11 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **À vérifier (to review).** The NAS checks photos and videos locally. Those that look intimate leave the library and wait for your answer: **keep private** or **not intimate**. Answer photo by photo, by moment (pictures taken together) or in bulk. Previews can be blurred if someone is looking at your screen. There are three levels of caution: the higher, the more photos to review. The check can also be turned off.
 
+<p align="center"><img src="docs/a-verifier.jpg" width="820" alt="To review (sample landscapes here)"><br><em>To review (sample landscapes here)</em></p>
+
 **Privées (private).** The photos you keep to yourself, whether they were flagged or you picked them in the library. They leave the library, people, albums, memories and slideshow. The page shows them blurred on every visit, and you can put them back at any time.
+
+<p align="center"><img src="docs/privees.jpg" width="820" alt="Private photos, blurred on every visit"><br><em>Private photos, blurred on every visit</em></p>
 
 **Where the files are.** By default they do not move: photos are hidden in SyPhotos but still visible in DSM to anyone with access to the folder. An option moves them to your personal space, out of the shared folder.
 
@@ -63,6 +91,8 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **Shared albums.** Share a single album with the accounts you choose: without other access, that is all they see.
 
+<p align="center"><img src="docs/partage.jpg" width="820" alt="Sharing, account by account"><br><em>Sharing, account by account</em></p>
+
 **What a relative can do.** Browse, keep their own favourites and settings, name a face that has no name yet. They can delete, date or make private **their own photos only**. What they delete goes through your bin.
 
 ### Clean up
@@ -71,19 +101,29 @@ The app suggests, you decide: nothing is deleted on its own.
 
 **Duplicates.** Two lists: identical pictures, and shots taken in a burst. The best version is highlighted. Quick sorting handles many groups at once, and at least one photo per group always remains.
 
+<p align="center"><img src="docs/doublons.jpg" width="820" alt="Duplicates"><br><em>Duplicates</em></p>
+
 **Failed shots.** Black, blank (a finger, a pocket) or blurry. Favourites are never suggested. Turn this page on in the display settings.
 
+<p align="center"><img src="docs/ratees.jpg" width="820" alt="Failed shots"><br><em>Failed shots</em></p>
+
 **Date your scans.** Old scanned photos that follow each other and look alike are grouped. Pick a year, or someone's age, and the whole group is dated. This page is also off by default.
+
+<p align="center"><img src="docs/scans.jpg" width="820" alt="Date your scans"><br><em>Date your scans</em></p>
 
 **Fix a date.** For one photo or a selection, with a day, a month or just a year. The file is not changed unless you turn on writing to files.
 
 **À trier (to sort).** Drop photos into `Photos/A trier` in your personal space: only you see them, and they join the library only after you answer.
+
+<p align="center"><img src="docs/a-trier.jpg" width="820" alt="To sort"><br><em>To sort</em></p>
 
 **Bin.** A deleted photo waits there and can be put back where it was. It is erased only when you ask, or after 30 days if you turn that option on.
 
 ### Albums and memories
 
 **Albums.** Create your own and add photos from any page, without copying files. **Events** come from your folder names: `2024-08 Holidays` becomes "Holidays".
+
+<p align="center"><img src="docs/albums.jpg" width="820" alt="Albums and events"><br><em>Albums and events</em></p>
 
 **Memories of the day.** Photos taken on the same date in other years, on the home page.
 
@@ -96,6 +136,8 @@ The app suggests, you decide: nothing is deleted on its own.
 **Display.** Light, dark or automatic theme, six colours, mosaic or grid, thumbnail size and spacing, square or rounded corners, portrait filter, animated background, choice of opening page.
 
 **Every screen.** In the browser, on computer, tablet and phone. Nothing to install on your devices.
+
+<p align="center"><img src="docs/tel-accueil.jpg" width="200" alt="On a phone"> <img src="docs/tel-albums.jpg" width="200" alt="On a phone"> <img src="docs/tel-personne.jpg" width="200" alt="On a phone"> <img src="docs/tel-photo.jpg" width="200" alt="On a phone"><br><em>On a phone</em></p>
 
 **Previews kept on the device.** For faster display. Private photos and those awaiting review are never kept.
 
@@ -110,6 +152,8 @@ The app suggests, you decide: nothing is deleted on its own.
 ### Watch over the NAS
 
 **NAS health.** Drives, protection against a drive failure, free space, the latest photo from each phone and the app's tasks, read every 15 minutes. If something is wrong, you get a banner in the app and one DSM notification. Handy when a phone has sent nothing for 7, 14 or 30 days.
+
+<p align="center"><img src="docs/etat.jpg" width="820" alt="NAS health"><br><em>NAS health</em></p>
 
 **Backup of your answers.** Names, tags, dates and albums are copied on the NAS every day, with rollback. This does not back up your photos: keep a copy elsewhere, for example with Hyper Backup.
 
@@ -142,6 +186,8 @@ No SSH, no command line, no root.
 4. Open SyPhotos with an administrator account and follow the setup page.
 5. Paste the command it gives you into **Task Scheduler**, every 15 minutes, run as your own account.
 
+<p align="center"><img src="docs/assistant.jpg" width="820" alt="First-run setup"><br><em>The first-run setup page</em></p>
+
 **Uninstall** from Package Center, then delete the scheduled task. Your photos are untouched. The `SyPhotos` folder in your home remains: it holds the app's bin, private photos and kept originals, so look inside before deleting it.
 
 ## Privacy
@@ -159,6 +205,6 @@ All analysis runs on the NAS. No photo, name or statistic is sent anywhere. The 
 
 ## Contributing and licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Code under [MIT](LICENSE); models and data in [LICENCES-TIERCES.md](LICENCES-TIERCES.md). City names: [GeoNames](https://www.geonames.org/), CC BY 4.0.
+Everyone is welcome, and every proposal is reviewed before it is accepted: see [CONTRIBUTING.md](CONTRIBUTING.md). Code under [MIT](LICENSE); models and data in [LICENCES-TIERCES.md](LICENCES-TIERCES.md). City names: [GeoNames](https://www.geonames.org/), CC BY 4.0.
 
 Independent project, **not affiliated with Synology or Anthropic**. Synology, DSM and Synology Photos are trademarks of Synology Inc.

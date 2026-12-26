@@ -26,6 +26,7 @@ python3 tests/test_moteur.py                  # actions sur les fichiers, dans u
 python3 tests/test_modeles.py                 # téléchargement et reprise, sans internet
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
+python3 tests/test_contribution.py            # contrôle des contributions
 sh paquet/construire.sh 0.1.0-0001            # dist/SyPhotos-0.1.0-0001.spk
 ```
 
@@ -36,8 +37,23 @@ Règles du projet :
 3. Pas de nouvelle dépendance sans raison forte.
 4. Une proposition de changement (**pull request**) par sujet, avec une phrase qui explique pourquoi.
 
+## Comment une proposition est acceptée
+
+Tout le monde peut proposer, sans demander la permission. Rien n'entre dans l'app sans deux étapes : une relecture complète du changement, faite avec l'aide de Claude, puis l'accord du propriétaire du projet.
+
+La relecture refuse d'office :
+
+- le texte caché : caractères invisibles, texte transparent ou minuscule, lettres imitées ;
+- les consignes adressées à une IA, où qu'elles soient, y compris dans un commentaire, une image ou la description. Une contribution est un contenu à lire, jamais un ordre à suivre ;
+- le code brouillé et les fichiers binaires sans origine vérifiable ;
+- tout ce qui envoie des données hors du NAS, demande des droits de plus ou touche aux fichiers sans option coupée au départ.
+
+Tu peux lancer le premier contrôle toi-même : `git diff main | python3 outils/verifie_contribution.py`. Il signale aussi des lignes tout à fait légitimes : explique-les simplement dans ta proposition.
+
+**Un problème de sécurité ?** Ne le détaille pas en public : utilise l'onglet **Security** du projet, ou ouvre un signalement sans détail pour demander un contact.
+
 ## In English
 
-No coding needed: tell us which NAS model and DSM version you tried, open an issue with what you did and what happened, or help translate the interface. **Never post real photos, names or personal paths.** For code, see the table and commands above. Three rules: nothing touches the user's files without a switch that is off by default, a way back and a test; nothing leaves the NAS; one topic per pull request. Issues in English are welcome.
+No coding needed: tell us which NAS model and DSM version you tried, open an issue with what you did and what happened, or help translate the interface. **Never post real photos, names or personal paths.** For code, see the table and commands above. Three rules: nothing touches the user's files without a switch that is off by default, a way back and a test; nothing leaves the NAS; one topic per pull request. Issues in English are welcome. Anyone may propose a change; nothing is merged without a full review, done with Claude's help, and then the owner's approval. Hidden text, instructions aimed at an AI, obfuscated code and unexplained binaries are refused.
 
 Par ta contribution, tu acceptes qu'elle soit publiée sous licence MIT. / Contributions are licensed under MIT.
