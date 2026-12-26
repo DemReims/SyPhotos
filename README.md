@@ -11,16 +11,109 @@ SyPhotos a été **créée avec l'aide de [Claude](https://claude.com), dans le 
 > [!WARNING]
 > **Première version, à considérer comme une bêta.** Le moteur et l'app sont essayés sur des images fabriquées, mais ce paquet n'a pas encore été installé sur un vrai NAS. Garde une sauvegarde de tes photos ailleurs que sur le NAS, et commence sans activer les options qui touchent aux fichiers.
 
-## Ce que l'app sait faire
+## Toutes les fonctions
 
-- **Personnes** : regroupe les visages, propose des rapprochements, fiche par personne, anniversaires, liens de famille.
-- **Objets, animaux, lieux, tags** : cherche « plage » ou « vélo », réunit les photos d'un même animal, carte des lieux sans service extérieur.
-- **Tri** : doublons, photos ratées, vieux scans à dater, photos intimes mises de côté pour que tu décides.
-- **Albums et souvenirs** : tes albums, les photos du jour des autres années, diaporama, filtres croisés.
-- **Famille** : chaque compte du NAS voit seulement ce que tu choisis. Personne n'a accès sans ton accord.
-- **État du NAS** : disques, place libre, téléphone qui n'envoie plus rien.
+[Retrouver](#retrouver-ses-photos) · [Photos intimes et privées](#photos-intimes-et-privées) · [Famille](#partager-avec-la-famille) · [Tri](#faire-le-tri) · [Albums et souvenirs](#albums-et-souvenirs) · [Affichage](#regarder-et-personnaliser) · [Téléphones et fichiers](#téléphones-et-fichiers) · [État du NAS](#surveiller-le-nas)
+
+Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont enregistrées sur le NAS et te suivent sur tous tes appareils.
+
+### Retrouver ses photos
+
+**Photothèque.** Toutes tes photos et vidéos par jour, mois ou année, avec une frise à droite pour sauter à une période. La recherche comprend les événements, lieux, objets, tags, mois et années.
+
+**Personnes.** Le NAS repère les visages et réunit ceux qui se ressemblent. Tu donnes un nom une fois, il l'applique aux autres photos. Quand il hésite, il demande « Est-ce Camille ? » : tu réponds oui, non ou passer. La **vérification rapide** montre d'un coup tous les visages proposés pour une personne. Un visage mal placé se corrige, deux groupes se réunissent, une personne peut être masquée. Si tu indiques une date de naissance, personne n'est reconnu sur une photo prise avant.
+
+**Fiche d'une personne.** Naissance et âge, première et dernière photo, proches les plus présents, prochain anniversaire et liens de famille : indique « enfant » ou « conjoint », l'app en déduit grands-parents, cousins ou belle-famille. **Au fil des ans** fait défiler un portrait par année.
+
+**Animaux.** Le NAS repère les animaux et réunit les photos d'un même compagnon, à qui tu donnes un nom. Deux animaux de même race peuvent être confondus : tu corriges en quelques clics.
+
+**Objets et scènes.** Près de 300 mots sont reconnus sans rien étiqueter : plage, gâteau, vélo, sapin de Noël, document… Tu peux ajouter les tiens, et retirer une photo qui n'a rien à faire là.
+
+**Lieux.** Les positions enregistrées dans les photos deviennent des villes et des pays, à voir en liste ou sur une carte. Le calcul et la carte sont faits sur place : aucune position n'est envoyée. Un lieu peut être renommé, par exemple « Chez Mamie ».
+
+**Tags.** Ceux de Synology Photos sont repris. Tu peux en ajouter à une photo ou à toute une sélection, les renommer, les réunir ou les supprimer. Le nom des personnes reconnues devient un tag automatique.
+
+**Filtres croisés.** Combine personnes, objets, lieu, années et type. Par exemple : Camille et Léo, à la plage, à Nice, entre 2019 et 2021.
+
+**Favoris et vidéos.** Un cœur sur une photo la range dans Favoris, propres à chaque compte. Les vidéos ont leur page, et les Live Photos restent attachées à leur photo.
 
 ![Personnes](docs/personnes.jpg)
+
+### Photos intimes et privées
+
+**À quoi ça sert.** Une photothèque familiale contient parfois des photos que personne d'autre ne doit voir. SyPhotos les cherche et te laisse décider avant tout partage.
+
+**À vérifier.** Le NAS contrôle photos et vidéos, sur place. Celles qui semblent intimes quittent la photothèque et attendent ta réponse : **garder privée** ou **pas intime**. Tu peux répondre photo par photo, par moment (les photos prises à la suite ensemble) ou en sélection rapide. Les aperçus peuvent être floutés si quelqu'un regarde ton écran. Trois niveaux de prudence : plus il est élevé, plus il y a de photos à vérifier. Le contrôle peut aussi être coupé.
+
+**Privées.** Les photos que tu gardes pour toi, qu'elles aient été signalées ou choisies par toi dans la photothèque. Elles disparaissent de la photothèque, des personnes, des albums, des souvenirs et du diaporama. La page les montre floutées à chaque visite, et tu peux les remettre quand tu veux.
+
+**Où sont les fichiers.** Au départ, ils ne bougent pas : les photos sont masquées dans SyPhotos, mais restent visibles dans DSM pour qui a accès au dossier. Une option les déplace dans ton espace personnel, hors du dossier commun.
+
+**Et pour la famille.** Les photos privées et celles à vérifier ne sont jamais montrées à un proche, et le filtre est alors au niveau le plus prudent, quel que soit ton réglage. Un proche peut aussi retirer ses propres photos de la photothèque commune.
+
+> Aucune détection n'est parfaite : certaines photos passent, d'autres sont signalées à tort. Regarde toujours l'aperçu avant d'ouvrir un accès.
+
+### Partager avec la famille
+
+**Trois choix par compte du NAS** : rien (au départ), les photos où une personne apparaît (avec celles qu'elle a envoyées), ou toute la photothèque. Chacun se connecte avec son propre compte DSM.
+
+**Rien ne s'ouvre par surprise.** Un accès demande la fin du contrôle des photos intimes, sauf si tu as coupé la détection ou l'analyse, puis ton feu vert. Le NAS relit ensuite ce qui serait montré et garde l'accès fermé à la moindre anomalie. Tu peux tout refermer d'un coup.
+
+**Voir comme.** Affiche l'app telle qu'un proche la verra, sans rien enregistrer.
+
+**Albums partagés.** Partage un seul album avec les comptes de ton choix : sans autre accès, ils ne verront que lui.
+
+**Ce qu'un proche peut faire.** Regarder, garder ses favoris et ses réglages, nommer un visage encore sans nom. Il peut supprimer, dater ou rendre privées **ses propres photos seulement**. Ce qu'il supprime passe par ta corbeille.
+
+### Faire le tri
+
+L'app propose, tu décides : rien n'est supprimé tout seul.
+
+**Doublons.** Deux listes : les mêmes images, et les photos prises à la suite. La meilleure version est mise en avant. Le tri rapide traite beaucoup de groupes d'un coup, et il reste toujours au moins une photo par groupe.
+
+**Photos ratées.** Noires, unies (un doigt, une poche) ou floues. Les favoris ne sont jamais proposés. Page à activer dans Réglages, Affichage.
+
+**Dater les scans.** Les vieilles photos numérisées qui se suivent et se ressemblent sont réunies. Choisis une année, ou l'âge d'une personne : tout le groupe est daté. Page à activer aussi.
+
+**Corriger une date.** Pour une photo ou une sélection, avec le jour, le mois ou seulement l'année. Le fichier n'est pas modifié, sauf si tu actives l'écriture dans les fichiers.
+
+**À trier.** Dépose des photos dans le dossier `Photos/A trier` de ton espace personnel : toi seul les vois, et elles ne rejoignent la photothèque qu'après ta réponse.
+
+**Corbeille.** Une photo supprimée y attend et peut être remise à sa place. Elle n'est effacée qu'à ta demande, ou après 30 jours si tu actives l'option.
+
+### Albums et souvenirs
+
+**Albums.** Crée les tiens et ajoute des photos depuis n'importe quelle page, sans copier les fichiers. Les **événements** sont tirés du nom de tes dossiers : `2024-08 Vacances` devient « Vacances ».
+
+**Souvenirs du jour.** Les photos prises à la même date les autres années, sur la page d'accueil.
+
+**Diaporama.** En plein écran, de 3 à 12 secondes par photo, depuis la photothèque ou tes souvenirs.
+
+**Téléchargement.** L'original d'une photo, ou une archive `.zip` pour une sélection ou un album.
+
+### Regarder et personnaliser
+
+**Affichage.** Thème clair, sombre ou automatique, six couleurs, mosaïque ou grille, taille et espacement des vignettes, coins droits ou arrondis, filtre des portraits, fond animé, page d'ouverture au choix.
+
+**Tous les écrans.** Dans le navigateur, sur ordinateur, tablette et téléphone. Rien à installer sur les appareils.
+
+**Aperçus gardés sur l'appareil.** Pour un affichage plus rapide. Les photos privées ou à vérifier n'y sont jamais gardées.
+
+### Téléphones et fichiers
+
+**L'envoi reste celui de Synology.** L'app Synology Photos continue d'envoyer tes photos. SyPhotos peut ensuite les copier dans la photothèque commune, par année et par mois, puis vider le dossier du téléphone après relecture de chaque copie. Les photos à vérifier attendent ta réponse.
+
+**Tags et dates dans les fichiers.** Pour que d'autres logiciels les lisent, l'app peut les écrire dans les JPEG, sans recompresser l'image. Chaque original est gardé et tout peut être remis comme avant.
+
+**Nom des fichiers.** Ne pas y toucher, une convention prête à l'emploi ou la tienne : voir [plus bas](#nom-des-fichiers).
+
+### Surveiller le NAS
+
+**État du NAS.** Disques, protection contre une panne, place libre, photo la plus récente de chaque téléphone et tâches de l'app, relus toutes les 15 minutes. En cas de problème, un bandeau dans l'app et une notification DSM, une seule fois. Pratique quand un téléphone n'envoie plus rien depuis 7, 14 ou 30 jours.
+
+**Sauvegarde de tes réponses.** Noms, tags, dates et albums sont copiés chaque jour sur le NAS, avec retour en arrière possible. Cela ne sauvegarde pas tes photos : garde une copie ailleurs, par exemple avec Hyper Backup.
+
+**Analyse à ton rythme.** Tout le temps, la nuit, le matin ou le soir, avec une puissance légère, normale ou maximale. Elle s'arrête et reprend où elle en était.
 
 ## Tout est en option
 
