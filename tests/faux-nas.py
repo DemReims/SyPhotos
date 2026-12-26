@@ -1,9 +1,9 @@
 """Faux NAS pour essayer l'app dans un navigateur : images fabriquées, réponses en mémoire. Aucune donnée réelle.
    python3 tests/faux-nas.py web 3000 8765          puis http://127.0.0.1:8765/SyPhotos/
    python3 tests/faux-nas.py web 3000 8765 neuf     premier lancement, avec l'assistant
-   python3 tests/faux-nas.py web 0 8765 <dossier SyPhotos>   données écrites par le moteur (voir fabrique.py)"""
+   python3 tests/faux-nas.py web 0 8765 <dossier SyPhotos>   données écrites par le moteur (fabrique.py) ou de démonstration (demo.py)"""
 import http.server,json,urllib.parse as U,os,random,re,sys,struct,zlib
-W=sys.argv[1];random.seed(3);NB=int(sys.argv[2]) or 400;MODE=sys.argv[4] if len(sys.argv)>4 else '';items=[];faces={};EV=['Noël','Vacances','Anniversaire','Plage','']
+W=sys.argv[1];random.seed(3);NB=int(sys.argv[2]) or 400;MODE=sys.argv[4] if len(sys.argv)>4 else '';MOI=os.path.basename(os.path.dirname(MODE.rstrip('/'))) if MODE not in('','neuf') else 'camille';items=[];faces={};EV=['Noël','Vacances','Anniversaire','Plage','']
 for n in range(NB):
     y=2005+n*21//NB;m=random.randint(1,12);e=EV[n//40%5];p=f'{y}/{y}-{m:02}{" "+e if e else ""}/f{n}.jpg';o='/photo/'+p;items.append([p,f'{y}-{m:02}-{random.randint(1,28):02}T12:00:00',1,1000+n,o])
     if n%2==0:faces[o]=[[f'v{n}',f'p{n%40}',.3,.3,.5,.5]]
@@ -41,12 +41,14 @@ class H(http.server.BaseHTTPRequestHandler):
             f=u.path[10:] or 'index.html';p=os.path.join(W,f)
             return s.out(open(p,'rb').read(),{'html':'text/html','js':'text/javascript','css':'text/css','json':'application/json','bin':'application/octet-stream'}.get(f.rsplit('.',1)[-1],'image/png')) if os.path.isfile(p) and '..' not in f else s.out(b'',c=404)
         if a.endswith('Auth'):return s.out(dict(success=True,data=dict(synotoken='')))
-        if a.endswith('NormalUser'):return s.out(dict(success=True,data=dict(username='proprio' if MODE not in('','neuf') else 'camille')))
+        if a.endswith('NormalUser'):return s.out(dict(success=True,data=dict(username=MOI)))
         if a.endswith('Thumb'):return s.out(*vraie(q['path'])) if MODE and MODE!='neuf' else s.out(png(q['path']),'image/png')
         if a.endswith('List') and q['method']=='list_share':return s.out(dict(success=True,data=dict(shares=[dict(path='/'+n,name=n,isdir=True) for n in('home','homes','photo','video')])))
         if a.endswith('List') and q.get('folder_path')=='/homes':return s.out(dict(success=True,data=dict(files=[dict(name=n,path='/homes/'+n,isdir=True) for n in('camille','zoe','leo')])))
         if a.endswith('List') and q['method']=='getinfo' and '/homes/' in q['path']:return s.out(dict(success=True,data=dict(files=[{'code':408} for _ in json.loads(q['path'])])))
         if a.endswith('List') and q['method']=='getinfo':return s.out(dict(success=True,data=dict(files=[dict(additional=dict(time=dict(mtime=1),size=len(json.dumps(F[os.path.basename(p)])))) if os.path.basename(p) in F else {} for p in json.loads(q['path'])])))
+        if a.endswith('List') and MODE not in('','neuf'):
+            d=MODE+'/../../..'+q['folder_path'].replace('/home/','/homes/'+MOI+'/',1);return s.out(dict(success=True,data=dict(files=[dict(name=n,path=q['folder_path']+'/'+n,isdir=False,additional=dict(size=os.path.getsize(d+'/'+n),time=dict(mtime=1.7e9))) for n in(sorted(os.listdir(d)) if os.path.isdir(d) else [])])))
         if a.endswith('List'):return s.out(dict(success=True,data=dict(files=[dict(name=f'd{k}.jpg',path=f'/home/Photos/A trier/d{k}.jpg',isdir=False,additional=dict(size=9,time=dict(mtime=1.7e9))) for k in range(4)] if q['folder_path'].endswith('A trier') and MODE in('','neuf') else [])))
         if a.endswith('Download'):
             n=os.path.basename(q['path']);charge();return s.out(COR if n=='corrections.json' else F[n]) if n in F or n=='corrections.json' else s.out(dict(success=False,error=dict(code=408)))
@@ -60,7 +62,7 @@ def vraie(p):
     try:
         import io
         from PIL import Image
-        im=Image.open(MODE+'/../../..'+p.replace('/home/','/homes/proprio/',1));im.thumbnail((900,900));b=io.BytesIO();im.convert('RGB').save(b,'JPEG',quality=88);return b.getvalue(),'image/jpeg'
+        im=Image.open(MODE+'/../../..'+p.replace('/home/','/homes/'+MOI+'/',1));im.thumbnail((900,900));b=io.BytesIO();im.convert('RGB').save(b,'JPEG',quality=88);return b.getvalue(),'image/jpeg'
     except Exception:return png(p),'image/png'
 if MODE=='neuf':F={}
 charge()
