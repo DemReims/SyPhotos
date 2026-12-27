@@ -1,7 +1,7 @@
 """Accès de la famille. Fermé pour tous au départ : un compte ne voit quelque chose qu'après le choix du propriétaire, puis son feu vert.
    Chaque compte ouvert reçoit dans homes/<compte>/SyPhotos une copie filtrée des données. N'y figurent jamais les photos à vérifier ou privées, la corbeille, ni l'espace personnel du propriétaire."""
 import json, os, re, shutil, subprocess, time
-import base as B, fichiers
+import base as B, fichiers, inventaire
 from personnes import racine
 
 CLES = ('merges', 'sex', 'births', 'pets', 'petmerge', 'petkind', 'places', 'tagren', 'links')
@@ -28,14 +28,20 @@ def regle(co, u):
     return ('album', None) if not v and album(co, u) else None
 
 
+def cachees(co, u, ix):
+    """Photos que le propriétaire a choisi de cacher à ce compte : cache[photo] = [comptes]. Jamais ses propres photos."""
+    return {k for k, L in (co.get('cache') or {}).items() if isinstance(L, list) and u in L} - {i[4] for i in ix if len(i) > 5 and u in i[5]}
+
+
 def interdites(co, cf):
-    """Photos qu'aucun proche ne doit voir. Pour la famille, le filtre est toujours au niveau le plus prudent."""
-    rv = co.get('reviews') or {}
-    return {i[0] for i in B.lit('private.json', dict(items=[]))['items'] if rv.get(i[0]) != 'ok'} | {k for k, v in rv.items() if v != 'ok'} | set(co.get('trash') or {}) | set(B.lit('ia/privees.json', {})) | set(B.lit('ia/famille-privees.json', {}))
+    """Photos qu'aucun proche ne doit voir. Pour la famille, le filtre est toujours au niveau le plus prudent ; le juge personnel n'y compte que si le propriétaire le demande (jugeFamille)."""
+    rv, jf = co.get('reviews') or {}, B.reglages(co)['jugeFamille'] == 1
+    return {i[0] for i in B.lit('private.json', dict(items=[]))['items'] if rv.get(i[0]) != 'ok' and not (jf and i[8:] == [0])} | {k for k, v in rv.items() if v != 'ok'} | set(co.get('trash') or {}) | set(B.lit('ia/privees.json', {})) | set(B.lit('ia/famille-privees.json', {}))
 
 
 def visibles(co, cf, u, mode, qui):
-    ix, mal = B.lit('index.json')['items'], interdites(co, cf)
+    ix = B.lit('index.json')['items']
+    mal = interdites(co, cf) | cachees(co, u, ix)
     pr = f"/homes/{cf['proprietaire']}/"
     st = {B.tronc(k) for k in mal if B.est_image(k)}
     I = [i for i in ix if i[4] not in mal and not i[4].startswith(pr) and (B.est_image(i[4]) or B.tronc(i[4]) not in st)]   # le clip d'une Live Photo suit sa photo
@@ -67,14 +73,17 @@ def filtre(co, cf, u, mode, qui):
     c.update(names={k: v for k, v in (co.get('names') or {}).items() if root(k) in vifs}, faces=fx, covers={k: v for k, v in (co.get('covers') or {}).items() if v.get('k') in ok},
              tags=garde(co.get('tags')), dates=garde(co.get('dates')), objno={k: v for k, v in (co.get('objno') or {}).items() if k.rpartition('|')[0] in ok},
              petof=co.get('petof') or {}, petno=co.get('petno') or {},
-             albums={i: dict(n=str(a.get('n') or ''), t=a.get('t', 0), p=garde(a.get('p'))) for i, a in (co.get('albums') or {}).items() if isinstance(a, dict) and u in (a.get('u') or [])},
+             albums={i: dict(n=str(a.get('n') or ''), t=a.get('t', 0), p=garde(a.get('p')), **({'par': a['par']} if a.get('par') else {})) for i, a in (co.get('albums') or {}).items() if isinstance(a, dict) and u in (a.get('u') or [])},
              miens={k: 1 for k, v in (co.get('nompar') or {}).items() if v[0] == u}, ou={k: e['ou'] for k, e in P.items() if e['u'] == u})
+    c['membres'] = membres(co, cf, u)
+    if mode != 'album':
+        c['ajout'] = 1   # ses dépôts sont rangés dans la photothèque : l'app lui propose « + »
     if qui:
         c['self'] = {u: qui}
     if mode == 'tout':
         c['tout'] = 1
         c['mienv'] = {k: 1 for k, e in B.lit('ia/famille-visages.json', {}).items() if e['u'] == u and k in fid}
-    out = {'index.json': dict(root='/photo/', total=len(I), items=I, invite=1), 'people.json': dict(people=[p for p in pe['people'] if root(p['id']) in vifs], hints=[], scanned=pe.get('scanned', 0), faces=F), 'corrections.json': c}
+    out = {'index.json': dict(root='/photo/', total=len(I), items=I, invite=1, depots=[k for k in B.lit('index.json').get('depots', []) if k.startswith(f'/homes/{u}/')]), 'people.json': dict(people=[p for p in pe['people'] if root(p['id']) in vifs], hints=[], scanned=pe.get('scanned', 0), faces=F), 'corrections.json': c}
     t = B.lit('tags.json')
     if t:
         f = garde(t['f'])
@@ -101,7 +110,7 @@ def filtre(co, cf, u, mode, qui):
 
 def controle(out, co, cf, u, mode, qui):
     """Relit ce qui serait montré, sans se fier à filtre(). Une seule anomalie garde l'accès fermé."""
-    mal, c = interdites(co, cf), out['corrections.json']
+    mal, c = interdites(co, cf) | cachees(co, u, B.lit('index.json')['items']), out['corrections.json']
     vus = {i[4] for i in out['index.json']['items']}
     Z = [f'{len(vus & mal)} photos interdites'] if vus & mal else []
     if any(k.startswith(f"/homes/{cf['proprietaire']}/") for k in vus):
@@ -112,10 +121,44 @@ def controle(out, co, cf, u, mode, qui):
             Z.append(f'{n} : {len(k - vus)} photos en trop')
     if (set(c['tags']) | set(c['dates']) | {k for a in c['albums'].values() for k in a['p']}) - vus:
         Z.append('réponses sur des photos cachées')
-    x = {'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar'} & set(c)
+    x = {'cache', 'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar'} & set(c)
     if x:
         Z.append('réponses privées : ' + ', '.join(sorted(x)))
     return Z
+
+
+def membres(co, cf, u):
+    """À qui ce compte peut partager : le propriétaire et les comptes qu'il a lui-même ouverts."""
+    return [cf['proprietaire']] + [x for x in comptes(cf) if x != u and regle(co, x)]
+
+
+def albums(cf):
+    """Albums partagés par un proche (« albums » de son moi.json), recopiés sous « compte:album » dans les réponses communes.
+    Seulement des photos qu'il voit lui-même, vers des comptes déjà ouverts. Retirés ici dès qu'il les retire chez lui."""
+    co, neuf = B.corrections(), {}
+    for u in comptes(cf):
+        if not (regle(co, u) and ouvrable(co, cf)):
+            continue
+        try:
+            ask = B.lit('moi.json', {}, B.home(u) + '/SyPhotos').get('albums') or {}
+            vus = {i[4] for i in B.lit('index.json', dict(items=[]), f'{B.data()}/partage/{u}')['items']}
+        except (OSError, ValueError, AttributeError):   # illisible pour l'instant : ses albums restent comme ils sont
+            neuf.update({k: a for k, a in (co.get('albums') or {}).items() if isinstance(a, dict) and a.get('par') == u})
+            continue
+        M = set(membres(co, cf, u))
+        for i, a in list(ask.items() if isinstance(ask, dict) else [])[:500]:
+            if not isinstance(a, dict) or not str(i).isalnum() or not isinstance(a.get('p'), dict) or not isinstance(a.get('u'), list):
+                continue
+            n = ' '.join(str(a.get('n') or '').split())[:60]
+            p = {k: 1 for k in list(a['p'])[:20000] if k in vus}
+            v = sorted({x for x in a['u'] if isinstance(x, str)} & M)
+            if n and p and v:
+                neuf[f'{u}:{i}'] = dict(n=n, t=a['t'] if isinstance(a.get('t'), int) else 0, p=p, u=v, par=u)
+    de = lambda z: {k: a for k, a in (z.get('albums') or {}).items() if isinstance(a, dict) and a.get('par')}
+    if de(co) != neuf:
+        def reporte(z):
+            z['albums'] = {**{k: a for k, a in (z.get('albums') or {}).items() if k not in de(z)}, **neuf}
+        B.modifie(reporte)
 
 
 def demandes(cf, co):
@@ -264,9 +307,14 @@ def copies(h, I):
 
 
 def donne(d, out, ok):
-    """Écrit la copie filtrée ; la liste des photos en dernier."""
+    """Écrit la copie filtrée ; la liste des photos en dernier, puis ce qui a changé depuis la dernière fois."""
+    try:
+        vieux = B.lit('index.json', dict(items=[]), d)['items']
+    except ValueError:
+        vieux = []
     for n in sorted(out, key=lambda x: x == 'index.json'):
         B.ecrit(n, out[n], d)
+    inventaire.recents(vieux, out['index.json']['items'], out['index.json']['depots'], d)
     try:
         b = open(B.data() + '/teintes.bin', 'rb').read()
     except FileNotFoundError:
@@ -276,13 +324,14 @@ def donne(d, out, ok):
 
 
 def ferme(h):
-    for n in FICHIERS:
+    for n in (*FICHIERS, 'recents.json'):
         if os.path.exists(f'{h}/{n}'):
             os.unlink(f'{h}/{n}')
     shutil.rmtree(h + '/Photos', ignore_errors=True)   # des copies : les originaux ne sont pas touchés
 
 
 def main(cf):
+    albums(cf)
     co = B.corrections()
     r, et = B.reglages(co), B.lit('ia/partage-etat.json', {})
     C, D = comptes(cf), B.data()

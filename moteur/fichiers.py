@@ -21,9 +21,9 @@ def sans_apercu(p):
     shutil.rmtree(f'{os.path.dirname(p)}/@eaDir/{os.path.basename(p)}', ignore_errors=True)
 
 
-def arrivees(cf, r, co):
+def arrivees(cf, r, co, age=None):
     """Fichiers à copier dans la photothèque : envois des téléphones, et dépôts manuels dont la réponse est « Pour tous ».
-    {clé: (chemin, taille, date, chemin réel)}"""
+    {clé: (chemin, taille, date, chemin réel)}. age : secondes depuis le dernier changement, pour ne pas prendre un envoi en cours."""
     im, L = B.lit('ia/importes.json', {}), {}
     rv = co.get('reviews') or {}
     for u in dict.fromkeys([cf['proprietaire'], *cf['comptes'], *(co.get('partage') or {})]):
@@ -48,7 +48,7 @@ def arrivees(cf, r, co):
                         k.encode('utf8')
                     except (OSError, UnicodeEncodeError):
                         continue
-                    if s.st_size and time.time() - max(s.st_mtime, s.st_ctime) > (0 if B.RACINE else 300) and (k not in im or im[k][0] != B.sig(s)):
+                    if s.st_size and time.time() - max(s.st_mtime, s.st_ctime) > (age if age is not None else 0 if B.RACINE else 20 if sous == DEPOT else 300) and (k not in im or im[k][0] != B.sig(s)):
                         L[k] = (k.split('/', 4)[4], s.st_size, s.st_mtime_ns, x + '/' + f)
     return L
 

@@ -2,7 +2,7 @@
 import collections, math, os, time
 import base as B, lecture
 
-PHOTO = {'reviews', 'dates', 'tags', 'favs', 'trash', 'priv', 'avis'}   # rubriques de corrections.json rangées par photo
+PHOTO = {'reviews', 'cache', 'dates', 'tags', 'favs', 'trash', 'priv', 'avis'}   # rubriques de corrections.json rangées par photo
 
 
 def racines(cf):
@@ -156,6 +156,31 @@ def lieux(J, L):
     B.ecrit('lieux.json', dict(v=v, f=r))
 
 
+def ranges():
+    """Dépôts manuels déjà copiés dans la photothèque : l'app n'a plus à les montrer en attente."""
+    return sorted([k for k in B.lit('ia/importes.json', {}) if '/Photos/A trier/' in k][-2000:])
+
+
+def recents(vieux, items, depots=(), dossier=None):
+    """Derniers changements, dans un petit fichier que l'app ouverte relit souvent : elle ajoute ou retire ces photos sans tout recharger."""
+    try:
+        r = B.lit('recents.json', None, dossier) or dict(n=int(time.time()), l=[])
+    except ValueError:
+        r = dict(n=int(time.time()), l=[])
+    a, b = {i[4]: i for i in vieux}, {i[4] for i in items}
+    plus, moins = [i for i in items if a.get(i[4]) != i], sorted(set(a) - b)
+    r['depots'] = list(depots)
+    if plus or moins:
+        r['n'] += 1
+        r['l'].append(dict(n=r['n'], gros=1) if len(plus) + len(moins) > 400 else dict(n=r['n'], p=plus, m=moins))
+        while len(r['l']) > 30 or sum(len(x.get('p') or []) for x in r['l']) > 1200:
+            r['l'].pop(0)
+    for x in r['l']:   # une photo retirée depuis ne doit plus y figurer
+        if 'p' in x:
+            x['p'] = [i for i in x['p'] if i[4] in b]
+    B.ecrit('recents.json', r, dossier)
+
+
 def main(cf, journaux=()):
     """Renvoie {clé: (chemin affiché, taille, date du fichier, chemin réel)} de tout ce qui est dans la photothèque."""
     t = time.time()
@@ -186,9 +211,10 @@ def main(cf, journaux=()):
         if J.v(k)[4]:
             tags[k] = [T.setdefault(m, len(T)) for m in J.v(k)[4]]
     items.sort(key=lambda i: (i[1], i[0]), reverse=True)
-    ix = dict(root='/photo/', total=len(items), items=items)
+    ix = dict(root='/photo/', total=len(items), items=items, depots=ranges())
     if ix != B.lit('index.json'):
         B.ecrit('index.json', ix)
+        recents(vieux, items, ix['depots'])
     tg = dict(t=list(T), f=tags)
     if tg != B.lit('tags.json'):
         B.ecrit('tags.json', tg)

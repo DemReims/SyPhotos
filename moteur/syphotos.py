@@ -3,12 +3,13 @@
    Un seul exemplaire tourne à la fois ; une extinction ne fait perdre que la photo en cours.
    Usage : syphotos.py            passe la main aussitôt et travaille à part
            syphotos.py --direct   travaille au premier plan et affiche ce qui se passe
+           syphotos.py --direct --rapide   passage court, demandé par la veille (direct.py) après un ajout ou une réponse
            syphotos.py --etat     dit si tout est prêt, sans rien changer"""
 import fcntl, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import analyse, famille, fichiers, inventaire, modeles, nommage, sante, sauve
+import analyse, famille, fichiers, inventaire, juge, modeles, nommage, sante, sauve
 
 HEURES = dict(matin=(7, 10), soir=(19, 23), nuit=(0, 6))
 
@@ -33,9 +34,9 @@ class Passage:
         s.et.update(k, maj=B.maintenant())
         B.ecrit('ia/etat.json', s.et)
 
-    def entretien(s):
+    def entretien(s, rapide=False):
         """Le petit travail régulier, fait aussi pendant une longue analyse."""
-        for nom, f in (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
+        for nom, f in (('famille', lambda: famille.main(s.cf)),) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
             try:
                 f()
             except Exception as e:   # une tâche secondaire en panne n'arrête pas les autres
@@ -69,6 +70,8 @@ class Passage:
             if rv.get(k) == 'ok' or not voulu or k not in s.N:
                 return False
             x = A.J['intime'].d.get(k)
+            if x and x[1] and 'intime' in Q and 'objets' in Q and s.r['iaJuge'] and B.est_image(k) and (x[1][0] >= .1 or x[1][1] >= .12) and not A.J['objets'].a(k, '%d-%d|' % s.N[k][1:3] + Q['objets']):
+                A.une(k, s.N[k], ['objets'], Q, s.r)   # empreinte dont le juge personnel a besoin, pour décider ou pour apprendre
             return x is None or 'intime' not in Q or analyse.signalee(A, k, s.r)
         return f
 
@@ -79,7 +82,17 @@ class Passage:
             if k in A.J['intime'].d and analyse.signalee(A, k, s.r):
                 d, ok = lecture.date(x[0], x[2], lecture.fiche(x[3], os.stat(x[3]))) if os.path.exists(x[3]) else ('0000-00-00T00:00:00', 0)
                 P[k] = dict(p=x[0], d=d, ok=ok, s=x[1])
-        analyse.publie(A, L, s.cf, s.r, P)
+        pre = f"/homes/{s.cf['proprietaire']}/Photos/{fichiers.DEPOT}/"
+        for k, v in (s.co.get('reviews') or {}).items():   # ses dépôts gardés privés : laissés sur place, montrés dans « Privées »
+            if v == 'private' and k.startswith(pre):
+                try:
+                    q = B.reel(k)
+                    t = os.stat(q)
+                    d, ok = lecture.date(k[len(pre) - len(fichiers.DEPOT) - 1:], t.st_mtime_ns, lecture.fiche(q, t))
+                except OSError:
+                    continue
+                P[k] = dict(p=k[len(pre) - len(fichiers.DEPOT) - 1:], d=d, ok=ok, s=t.st_size, ou='/home' + k[len('/homes/' + s.cf['proprietaire']):])
+        analyse.publie(A, L, s.cf, s.r, P, s.co.get('reviews') or {})
 
     def groupes(s, A, L, Q, relance=False):
         import personnes, tri
@@ -95,16 +108,28 @@ class Passage:
         if 'objets' in Q:
             tri.objets(A, len(L))
             tri.scans(A)
+            if 'intime' in Q and s.r['iaJuge'] and juge.apprend(A, s.co, Q['intime']):
+                A.juge = juge.avis(A, s.r)
+                s.publie(A, L, Q)
 
-    def une_fois(s):
+    def appel(s):
+        """La veille signale un ajout ou une réponse pendant une longue analyse."""
+        try:
+            os.unlink(B.data() + '/ia/appel')
+            return True
+        except OSError:
+            return False
+
+    def une_fois(s, rapide=False):
         A = analyse.Analyse()
         s.note(debut=B.maintenant(), encours=1, erreur='', faites=0, reste=0)
+        s.appel()
         L = s.inventaire(A)
         Q = {}
         go, vis = s.r.get('iaGo', 0), s.r.get('iaVis', 0)
         demande = bool(go) and go != s.et.get('go')
         actif = lambda: bool(s.cf['analyse']) and (demande or s.r['ia'] and heure(s.r))
-        s.entretien()
+        s.entretien(rapide)
         if actif():
             def avance(nom, n, t):
                 if time.time() - s.T.get('tel', 0) > 5:
@@ -117,18 +142,23 @@ class Passage:
                 import vision
                 vision.COEURS = max(1, min(int(s.r['iaCoeurs']), os.cpu_count() or 1))
                 Q = analyse.quoi(s.cf, s.r)
+                A.juge = juge.avis(A, s.r) if 'intime' in Q and 'objets' in Q else None
         fait = 0
         while True:
+            if fichiers.importe(s.N, L, s.attend(A, Q)):   # ce qui a déjà une réponse n'attend pas la suite de l'analyse
+                L = s.inventaire(A)
             Qi = {k: v for k, v in Q.items() if k == 'intime'}
             R = A.reste(s.N, Qi) + A.reste(L, Q) if Q else []
             total = len(L) + len(s.N)
             s.note(reste=len(R), intimeFini=int('intime' not in Q or not any('intime' in x[2] for x in R)), nb=total)
             t0, stop = time.time(), False
+            if rapide:
+                R = R[:40]   # le reste attend le passage régulier
             for n, (k, x, parties) in enumerate(R):
                 if n % 20 == 0:
                     A.flush()
                     s.note(faites=fait, reste=len(R) - n, prog=progres(A, L, Q))
-                    if time.time() - t0 > (5 if B.RACINE else 600):   # montre l'avancement, relit les choix, prend les nouvelles photos
+                    if time.time() - t0 > (5 if B.RACINE else 600) or n and s.appel():   # montre l'avancement, relit les choix, prend les nouvelles photos
                         break
                     s.relit()
                     if not actif():
@@ -142,13 +172,17 @@ class Passage:
             if Q:
                 s.note(faites=fait, prog=progres(A, L, Q), intimeFini=int('intime' not in Q or not A.reste(L, {'intime': Q['intime']})))
             change = fichiers.importe(s.N, L, s.attend(A, Q))
-            if s.r['videPerso']:
+            if s.r['videPerso'] and not rapide:   # la relecture des copies attend le passage régulier
                 fichiers.vide()
             if stop and not change:
                 break
-            s.groupes(A, L, Q) if Q and fait else None
-            s.entretien()
+            s.groupes(A, L, Q) if Q and fait and not rapide else None
+            s.entretien(rapide)
             L = s.inventaire(A)
+        if rapide:   # groupes, doublons et inscription : au passage régulier
+            s.note(encours=0, fin=B.maintenant())
+            s.entretien(rapide)
+            return fait
         sg = [os.stat(f'{B.data()}/{f}').st_mtime_ns for f in ('corrections.json', 'index.json') if os.path.exists(f'{B.data()}/{f}')]
         relance = bool(vis) and vis != s.et.get('vis')
         if Q and (fait or relance or sg != s.et.get('sg')):
@@ -198,12 +232,14 @@ def main():
     try:
         fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        return 0
+        return 3 if '--rapide' in sys.argv else 0
     if not B.RACINE:
         os.nice(15)
+        if '--rapide' not in sys.argv and B.reglages(B.corrections())['direct']:
+            subprocess.Popen([sys.executable, '-B', B.ICI + '/direct.py'], stdin=subprocess.DEVNULL, stdout=open(B.data() + '/ia/journal.txt', 'a'), stderr=subprocess.STDOUT, start_new_session=True)
     p = Passage(cf)
     try:
-        p.une_fois()
+        p.une_fois('--rapide' in sys.argv)
         return 0
     except (Exception, SystemExit) as e:
         p.note(erreur=str(e)[:200] or type(e).__name__, encours=0, fin=B.maintenant())

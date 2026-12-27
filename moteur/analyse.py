@@ -50,6 +50,7 @@ class Analyse:
     def __init__(s):
         s.J = {p: B.Journal(p) for p in s.PARTIES}
         s.V = {}
+        s.juge = None   # juge.Avis, quand il a assez appris
 
     def vec(s, nom, dim):
         if nom not in s.V:
@@ -122,13 +123,17 @@ class Analyse:
 
 
 def signalee(A, k, r):
-    """Vraie si le contrôle automatique met la photo de côté."""
+    """Vraie si le contrôle automatique met de côté une photo qui arrive. Le juge personnel, s'il a appris, écarte les fausses alertes habituelles et rattrape les cas limites."""
     x = A.J['intime'].v(k)
     a, m = LV.get(r['level'], LV['high'])
-    return bool(x) and (x[0] >= a or x[1] >= m)
+    if not x:
+        return False
+    if x[0] >= a or x[1] >= m:
+        return not (A.juge and A.juge.blanchit(k))
+    return bool(A.juge and A.juge.soupconne(k))
 
 
-def publie(A, L, cf, r, prive):
+def publie(A, L, cf, r, prive, rv=()):
     """private.json (photos signalées ou gardées privées) et teintes.bin."""
     vus, pr = 0, []
     pris = set()
@@ -139,10 +144,14 @@ def publie(A, L, cf, r, prive):
             pris.add(k)
             pr.append([k, v[0], v[1], v[2]])
     ix = {i[4]: i for i in B.lit('index.json')['items']}
-    pr = [[k, a, m, w, ix[k][1], ix[k][2], ix[k][3], ix[k][0]] for k, a, m, w in pr if k in ix]
+    if A.juge:
+        A.juge.charge([x[0] for x in pr])
+    pr = [[k, a, m, w, ix[k][1], ix[k][2], ix[k][3], ix[k][0]] + ([0] if A.juge and k not in rv and A.juge.blanchit(k) else []) for k, a, m, w in pr if k in ix]   # 0 : fausse alerte reconnue, l'app ne la montre plus
     for k, e in prive.items():   # fichiers rangés hors de la photothèque, ou retenus avant l'import
         if k not in ix:
-            v = [-2, 0, ''] if e.get('ou') else A.J['intime'].v(k) or [-1, 0, '']   # -2 : gardée privée, ce n'est pas une note
+            v = [-2, 0, ''] if e.get('ou') else list(A.J['intime'].v(k) or [-1, 0, ''])   # -2 : gardée privée, ce n'est pas une note
+            if v[0] >= 0 and v[0] < LV['low'][0] and v[1] < LV['low'][1] and A.juge and A.juge.soupconne(k):
+                v[0] = LV['low'][0]   # signalée par le seul juge : l'app doit la montrer aussi
             pr.append([k, *v, e['d'], e['ok'], e['s'], e['p']])
     d = dict(root='/photo/', items=pr, scanned=vus, total=len(L), ou={k: e['ou'] for k, e in prive.items() if e.get('ou')})
     if d != B.lit('private.json'):
