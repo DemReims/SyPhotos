@@ -1,5 +1,33 @@
 # Nouveautés
 
+## 0.3.1 (27 décembre 2026)
+
+- **Démarrage** : après une courte coupure du réseau, les lieux, tags, objets et animaux arrivent sans recharger la page.
+- **Vidéos sur la télévision** : les vidéos verticales s'affichent droites et aux bonnes proportions (application Android TV 1.1).
+- **Vidéos allégées** (coupées au départ) : le NAS prépare une copie plus légère des vidéos trop lourdes pour le Wi-Fi. Les originaux ne changent pas.
+
+*In English: the app recovers from short network drops at startup, portrait videos display correctly on TV, and optional lighter copies of heavy videos.*
+
+## 0.3.0 (27 décembre 2026)
+
+- **Télévision** (coupée au départ) : photos, albums, personnes, lieux, vidéos et diaporamas à la télécommande, sur `tv.html`.
+- **Tous les écrans** : la même photo au même moment sur plusieurs écrans.
+- **Application Android TV** facultative, avec écran de veille. L'adresse du NAS se tape au premier lancement.
+- Jamais de photo privée, à vérifier ou cachée à un proche sur ces écrans.
+
+*In English: TV page with remote control, synchronised screens and an optional Android TV app with screensaver. Off by default.*
+
+## 0.2.1 (27 décembre 2026)
+
+- **Avancement plus lisible** : l'anneau autour du portrait se remplit pendant l'analyse, puis passe au vert quand tout est fini.
+- **Pleine largeur** : Réglages, Statistiques et Version utilisent toute la fenêtre.
+- **Statistiques** : nouvelle vue « Mois par mois ».
+- **Fenêtre du compte** plus claire, avec icônes et nombres.
+- **Prochains anniversaires** : une croix pour les masquer, avec retour possible.
+- **Écran de chargement** plus sobre.
+
+*In English: clearer progress ring, full-width settings and statistics, month-by-month view, tidier account window, upcoming birthdays can be hidden, simpler loading screen.*
+
 ## 0.2.0 (27 décembre 2026)
 
 - **Ajouter des photos depuis l'app** : bouton « + » ou glisser-déposer, avec le choix « Pour tous », « Privées » ou « Décider plus tard ».

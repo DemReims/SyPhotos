@@ -17,20 +17,23 @@
 | `web/` | l'app, en JavaScript sans framework ; `assistant.js` est le premier lancement |
 | `moteur/` | l'analyse et les actions sur les fichiers, en Python 3.8 (celui de DSM) |
 | `paquet/` | la construction du `.spk` |
+| `android/` | application Android TV, sans Gradle : `construire.sh`, `essai.sh` |
 | `tests/` | faux NAS, images fabriquées et essais |
 
 Essayer sans NAS (Python 3 avec Pillow et NumPy, et ffmpeg) :
 
 ```sh
 python3 tests/test_moteur.py                  # actions sur les fichiers, dans un dossier temporaire
+python3 tests/test_films.py                   # vidéos pour la télévision (ffmpeg, cv2)
 python3 tests/test_modeles.py                 # téléchargement et reprise, sans internet
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
 python3 tests/test_contribution.py            # contrôle des contributions
-sh paquet/construire.sh 0.2.0-0002            # dist/SyPhotos-0.2.0-0002.spk
+sh paquet/construire.sh 0.3.1-0005            # dist/SyPhotos-0.3.1-0005.spk
+sh android/essai.sh                           # lecture de l'adresse du NAS
 ```
 
-L'app a aussi cinq essais à coller dans la console du navigateur, sur le faux NAS : `tests/essai-local.js`, `essai-ajout.js`, `essai-malin.js`, `essai-pages.js` et `essai-proche.js`. La première ligne de chacun explique comment le lancer.
+L'app a aussi six essais à coller dans la console du navigateur, sur le faux NAS : `tests/essai-local.js`, `essai-ajout.js`, `essai-malin.js`, `essai-pages.js`, `essai-proche.js`, et `essai-tv.js` sur la page `tv.html`. La première ligne de chacun explique comment le lancer.
 
 Règles du projet :
 

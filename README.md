@@ -135,7 +135,7 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 
 **Diaporama.** En plein écran, de 3 à 12 secondes par photo, depuis la photothèque ou tes souvenirs.
 
-**Statistiques.** Photos et vidéos par année, mois et jour, personnes, lieux et objets les plus présents, place occupée par format. Un clic ouvre les photos concernées. Tout est calculé dans l'app, sur les photos visibles seulement : ni les privées, ni celles à vérifier, ni la corbeille.
+**Statistiques.** Photos et vidéos par année, mois par mois et par jour de la semaine, personnes, lieux et objets les plus présents, place occupée par format. Un clic ouvre les photos concernées. Tout est calculé dans l'app, sur les photos visibles seulement : ni les privées, ni celles à vérifier, ni la corbeille.
 
 **Téléchargement.** L'original d'une photo, ou une archive `.zip` pour une sélection ou un album.
 
@@ -148,6 +148,24 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 <p align="center"><img src="docs/tel-accueil.jpg" width="200" alt="Sur téléphone"> <img src="docs/tel-albums.jpg" width="200" alt="Sur téléphone"> <img src="docs/tel-personne.jpg" width="200" alt="Sur téléphone"> <img src="docs/tel-photo.jpg" width="200" alt="Sur téléphone"><br><em>Sur téléphone</em></p>
 
 **Aperçus gardés sur l'appareil.** Pour un affichage plus rapide. Les photos privées ou à vérifier n'y sont jamais gardées.
+
+### Sur la télévision
+
+Coupé au départ : Réglages, Télévision.
+
+**À la télécommande.** Photos, albums, personnes, lieux, animaux, objets, tags, vidéos et favoris, en grand. Ouvre `https://<ton-nas>/SyPhotos/tv.html` sur l'écran, ou installe l'application Android TV, facultative.
+
+**Diaporama et souvenirs.** Un album, une personne, un lieu, les souvenirs du jour ou des photos au hasard, de 5 secondes à 1 minute par photo.
+
+**Tous les écrans.** La même photo au même moment sur plusieurs écrans connectés avec le même compte.
+
+**Application Android TV.** Elle ajoute un écran de veille et lit les vidéos avec le lecteur de l'appareil. Au premier lancement, elle demande l'adresse de ton NAS. Hors de la maison, elle exige une connexion chiffrée (`https`). Une domotique peut l'ouvrir avec `syphotos://souvenirs`, `diaporama`, `favoris`, `direct` ou `photos`.
+
+**Vidéos allégées.** En option : le NAS prépare une copie en 1080p des vidéos trop lourdes pour le Wi-Fi, et des anciens formats (AVI, WMV). Les originaux ne changent pas. Il faut le paquet Synology « Advanced Media Extensions », et l'analyse activée pour les vidéos HEVC des iPhone. Avec un compte réservé aux écrans, il faut aussi un volume Btrfs.
+
+**Ce qui n'y paraît jamais.** Les photos privées, à vérifier, à la corbeille, cachées à un proche ou rangées dans un espace personnel. Une photo pas encore contrôlée attend.
+
+> Crée un compte DSM réservé à la télévision, sans droit d'administration, et ouvre-lui la photothèque dans Partage. Ton propre mot de passe n'est alors jamais tapé sur l'écran.
 
 ### Téléphones et fichiers
 
@@ -225,6 +243,8 @@ Ni SSH, ni ligne de commande, ni droits root.
 
 Adresse directe : `https://<ton-nas>/SyPhotos/`
 
+**Android TV** (facultatif) : télécharge `SyPhotosTV.apk` depuis la page [Releases](../../releases), ouvre-le sur la télévision et autorise l'installation. Tape ensuite l'adresse du NAS, par exemple `192.168.1.10`. QuickConnect et les certificats non reconnus ne conviennent pas.
+
 **Désinstaller** : Centre de paquets, SyPhotos, Désinstaller, puis supprime la tâche planifiée. Tes photos ne bougent pas. Le dossier `SyPhotos` de ton espace personnel reste : il contient ta corbeille, tes photos privées et les originaux gardés. Regarde dedans avant de l'effacer.
 
 ## Vie privée
@@ -242,6 +262,8 @@ Adresse directe : `https://<ton-nas>/SyPhotos/`
 - Sans Btrfs, un proche peut voir toute la photothèque ou rien.
 - Un fichier déplacé ou renommé par SyPhotos peut sortir des albums de Synology Photos.
 - Certaines vidéos anciennes (AVI, WMV) ne se lisent pas dans le navigateur.
+- La préparation des vidéos allégées a été essayée sur un Mac, pas encore sur un vrai NAS.
+- L'application Android TV a été essayée sur un appareil virtuel, pas encore sur une vraie télévision.
 
 ## Contribuer
 

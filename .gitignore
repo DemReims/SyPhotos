@@ -4,3 +4,8 @@ __pycache__/
 .DS_Store
 *.onnx
 .claude/
+*.apk
+*.jks
+*.keystore
+*.p12
+mot-de-passe*

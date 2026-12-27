@@ -149,6 +149,22 @@ The app suggests, you decide: nothing is deleted on its own.
 
 **Previews kept on the device.** For faster display. Private photos and those awaiting review are never kept.
 
+### On the TV
+
+Off by default: Réglages, Télévision.
+
+**With the remote.** Photos, albums, people, places, pets, objects, tags, videos and favourites. Open `https://<your-nas>/SyPhotos/tv.html` on the screen, or install the optional Android TV app.
+
+**Slideshows and all screens.** An album, a person, today's memories or random photos, and the same photo at the same moment on every screen signed in with the same account.
+
+**Android TV app.** It adds a screensaver and plays videos with the device's own player. It asks for your NAS address on first launch, and requires `https` outside your home network.
+
+**Lighter videos.** Optional: the NAS prepares a 1080p copy of videos too heavy for Wi-Fi, and of old formats (AVI, WMV). Originals are untouched. Requires Synology's Advanced Media Extensions package, analysis turned on for iPhone HEVC videos, and Btrfs when the TV uses its own account.
+
+**Never shown**: private photos, photos awaiting review, the bin, photos hidden from a relative, and personal folders. Photos not yet checked wait.
+
+> Create a dedicated, non-administrator DSM account for the TV and give it access under Partage, so your own password is never typed on the screen.
+
 ### Phones and files
 
 **Add from the app.** Use the "+" button, or drag and drop on a computer. For each upload you choose: **for everyone**, **private** or **decide later**. Photos show up at once, then the NAS files them. Uploaded files also stay in `Photos/A trier`.
@@ -202,6 +218,8 @@ No SSH, no command line, no root.
 
 <p align="center"><img src="docs/assistant.jpg" width="820" alt="First-run setup"><br><em>The first-run setup page</em></p>
 
+**Android TV** (optional): download `SyPhotosTV.apk` from [Releases](../../releases), open it on the TV and allow the install, then type the NAS address, such as `192.168.1.10`. QuickConnect and untrusted certificates are not supported.
+
 **Uninstall** from Package Center, then delete the scheduled task. Your photos are untouched. The `SyPhotos` folder in your home remains: it holds the app's bin, private photos and kept originals, so look inside before deleting it.
 
 ## Privacy
@@ -216,6 +234,8 @@ All analysis runs on the NAS. No photo, name or statistic is sent anywhere. The 
 - Without Btrfs, a relative can see the whole library or nothing.
 - Files moved or renamed by SyPhotos may drop out of Synology Photos albums.
 - Some old videos (AVI, WMV) do not play in the browser.
+- Lighter video copies were tested on a Mac, not yet on a real NAS.
+- The Android TV app was tested on a virtual device, not yet on a real TV.
 
 ## Contributing and licence
 
