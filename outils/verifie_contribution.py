@@ -14,8 +14,8 @@ TEXTE = [
     ('suppression ou écriture de fichiers', r'shutil\.(rmtree|move)|os\.(remove|unlink|rmdir|rename|replace|chmod|chown)|\brm\s+-|truncate|method\s*:\s*["\']delete|SYNO\.FileStation\.(Delete|CopyMove|Rename)'),
     ('droits ou secrets', r'(?i)sudo|\broot\b|setuid|run-as|password|passwd|token|secret|cookie|authorized_keys|privilege'),
     ('contenu brouillé', r'[A-Za-z0-9+/]{120,}={0,2}|(?:\\x[0-9a-fA-F]{2}){8,}|(?:\\u[0-9a-fA-F]{4}){6,}|fromCharCode|atob\(|b64decode|unhexlify')]
-SENSIBLE = r'^(\.github/|paquet/|outils/verifie_contribution|moteur/(fichiers|famille|modeles|base|nommage|syphotos)\.py|web/sw\.js)'
-BINAIRE = r'\.(npy|bin|onnx|png|jpe?g|gif|svg|pdf|zip|spk|tgz|gz|so|dylib|exe|wasm|pyc)$'
+SENSIBLE = r'^(\.github/|paquet/|outils/verifie_contribution|moteur/(fichiers|famille|tele|films|modeles|base|nommage|syphotos)\.py|web/(sw|tv)\.js|android/)'
+BINAIRE = r'\.(npy|bin|onnx|png|jpe?g|gif|svg|pdf|zip|spk|tgz|gz|so|dylib|exe|wasm|pyc|apk|dex|jar|jks|keystore|p12)$'
 
 
 def invisible(c):
