@@ -78,6 +78,38 @@ def film(f, taille):
     return '', None
 
 
+def forme(p):
+    """Largeur / hauteur d'une vidéo MOV ou MP4 telle qu'elle doit être affichée, rotation comprise. 0 si on ne sait pas."""
+    try:
+        n = os.path.getsize(p)
+        with open(p, 'rb') as f:
+            o = 0
+            while ext(p) in MOV and o + 8 <= n:
+                f.seek(o)
+                h = f.read(16)
+                z, t = struct.unpack('>I4s', h[:8])
+                if z == 1 and len(h) == 16:
+                    z = struct.unpack('>Q', h[8:16])[0]
+                if t == b'moov':
+                    f.seek(o)
+                    b = f.read(min(z or n, 1 << 24))
+                    k = b.find(b'tkhd')
+                    while k > 0:
+                        q = k + (92 if b[k + 4] else 80)   # largeur et hauteur suivent la matrice de rotation
+                        w, l = (x / 65536 for x in struct.unpack_from('>II', b, q))
+                        a, c = (abs(x) for x in struct.unpack_from('>ii', b, q - 36))
+                        if w and l:
+                            return round(l / w if c > a else w / l, 4)
+                        k = b.find(b'tkhd', k + 4)
+                    return 0
+                if z < 8:
+                    break
+                o += z
+    except (OSError, struct.error, IndexError):
+        pass
+    return 0
+
+
 def mots(b):
     """Mots-clés déjà écrits dans le fichier (XMP dc:subject, sinon IPTC)."""
     from xml.sax.saxutils import unescape

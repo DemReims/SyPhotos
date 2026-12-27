@@ -324,9 +324,10 @@ def donne(d, out, ok):
 
 
 def ferme(h):
-    for n in (*FICHIERS, 'recents.json'):
+    for n in (*FICHIERS, 'recents.json', 'tv.json', 'ecrans.json'):
         if os.path.exists(f'{h}/{n}'):
             os.unlink(f'{h}/{n}')
+    shutil.rmtree(h + '/films-tv', ignore_errors=True)
     shutil.rmtree(h + '/Photos', ignore_errors=True)   # des copies : les originaux ne sont pas touchés
 
 

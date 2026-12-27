@@ -45,7 +45,7 @@ class Veille:
             L = [(p, s.lu(p)) for p, _ in m]
             if any(d is None and p.endswith('/corrections.json') for p, d in L):
                 return False   # écriture en cours : relu au tour suivant
-            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, ((d or {}).get('settings') or {}).get('partageOk') if p.endswith('/corrections.json') else None) for p, d in L])
+            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, [((d or {}).get('settings') or {}).get(k) for k in ('partageOk', 'tele', 'teleFilms')] if p.endswith('/corrections.json') else None) for p, d in L])
             if not debut and e != s.e:
                 s.a = t + 10   # laisse finir une série de réponses
             s.vu, s.e = m, e

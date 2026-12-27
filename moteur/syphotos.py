@@ -9,7 +9,7 @@ import fcntl, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import analyse, famille, fichiers, inventaire, juge, modeles, nommage, sante, sauve
+import analyse, famille, fichiers, inventaire, juge, modeles, nommage, sante, sauve, tele
 
 HEURES = dict(matin=(7, 10), soir=(19, 23), nuit=(0, 6))
 
@@ -36,7 +36,7 @@ class Passage:
 
     def entretien(s, rapide=False):
         """Le petit travail régulier, fait aussi pendant une longue analyse."""
-        for nom, f in (('famille', lambda: famille.main(s.cf)),) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
+        for nom, f in (('famille', lambda: famille.main(s.cf)), ('télévision', lambda: tele.main(s.cf))) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
             try:
                 f()
             except Exception as e:   # une tâche secondaire en panne n'arrête pas les autres
@@ -202,6 +202,9 @@ class Passage:
                 s.inventaire(A)   # taille des fichiers changée
         s.note(encours=0, fin=B.maintenant(), faites=fait, reste=0, go=go, vis=vis, sg=sg)
         s.entretien()
+        if s.r['tele'] == 1 and heure(s.r) and not B.RACINE:   # à part, sans retarder le passage suivant
+            with open(B.data() + '/ia/journal.txt', 'a') as j:
+                subprocess.Popen([sys.executable, '-B', B.ICI + '/films.py'], stdin=subprocess.DEVNULL, stdout=j, stderr=subprocess.STDOUT, start_new_session=True)
         return fait
 
 
