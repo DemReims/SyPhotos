@@ -1,15 +1,17 @@
 #!/bin/sh
-# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans service ni droits particuliers.   sh paquet/construire.sh 0.2.0-0002
+# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans service ni droits particuliers.   sh paquet/construire.sh 0.3.1-0005
 set -e
 cd "$(dirname "$0")/.."
-V=${1:-0.2.0-0002}
+V=${1:-0.3.1-0005}
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 export COPYFILE_DISABLE=1
 mkdir -p "$B/p/ui/images" "$B/p/moteur" "$B/s/scripts" "$B/s/conf" dist
-cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/app.css web/sw.js web/villes.bin web/manifest.json "$B/p/ui/"
+cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/app.css web/sw.js web/tv.html web/tv.js web/tv.css web/villes.bin web/manifest.json "$B/p/ui/"
 sed -E "s#(src=\"(app|plus|ajout|pages|assistant)\.js|href=\"app\.css)\"#\1?v=$V\"#g" web/index.html > "$B/p/ui/index.html"
 [ "$(grep -o "?v=$V" "$B/p/ui/index.html" | wc -l | tr -d ' ')" = 6 ]
+sed -E "s#(src=\"tv\.js|href=\"tv\.css)\"#\1?v=$V\"#g" web/tv.html > "$B/p/ui/tv.html"
+[ "$(grep -o "?v=$V" "$B/p/ui/tv.html" | wc -l | tr -d ' ')" = 2 ]
 # Ne jamais nommer un fichier « style.css » dans ui/ : DSM le charge sur son propre bureau et ses menus deviennent illisibles.
 [ ! -e "$B/p/ui/style.css" ]
 cp icones/icon_*.png icones/app_*.png "$B/p/ui/images/"
