@@ -212,6 +212,143 @@ passe()
 T('accès refermé : données retirées', not os.path.exists(Z + '/index.json') and not os.path.exists(Z + '/Photos'))
 T('sauvegarde quotidienne', os.path.exists(f"{D}/sauvegardes/{time.strftime('%Y-%m-%d')}.json"))
 T('surveillance écrite', len(J('ia/sante.json')['points']) >= 4)
+# Juge personnel : réponses et empreintes tirées au hasard
+import numpy as np, juge, direct
+T('livré vide', not os.path.exists(D + '/ia/juge.npz') and not [f for _, _, F in os.walk(ICI + '/..') for f in F if f.startswith('juge') and not f.endswith(('.py', '.pyc'))])
+A, C = analyse.Analyse(), 'nudenet+image'
+rs = np.random.default_rng(1)
+
+
+def fausse(n, privee, note):
+    k = f'/photo/2023/j{n}.jpg'
+    e = rs.normal(size=768)
+    e[:9] += 40 * privee
+    A.J['objets'].met(k, 'x|o', A.vec('objets', 768).met(e / np.linalg.norm(e)))
+    A.J['intime'].met(k, 'x|' + C, note)
+    return k
+
+
+rep = {fausse(n, n < 80, [.15 + rs.random() * .7, rs.random() * .5, '']): 'private' if n < 80 else 'ok' for n in range(300)}
+neuve, vraie, forte, limite = fausse(900, 0, [.6, .25, '']), fausse(901, 1, [.6, .25, '']), fausse(902, 0, [.95, .7, '']), fausse(903, 1, [.14, .1, ''])
+A.flush()
+dates_ = {k: f'2023-01-{n % 28 + 1:02}T10:00:00' for n, k in enumerate(rep)}
+ix0 = J('index.json')
+lit0 = B.lit
+B.lit = lambda n, *a: dict(items=[[k, d, 1, 1, k] for k, d in dates_.items()]) if n == 'index.json' else lit0(n, *a)
+r = B.reglages({})
+peu = dict(list(rep.items())[:59] + list(rep.items())[80:])
+T('moins de 60 photos privées : la règle habituelle', not juge.apprend(A, dict(reviews=peu), C) and juge.avis(A, r) is None and analyse.signalee(A, neuve, r))
+T('apprend ensuite', juge.apprend(A, dict(reviews=rep), C) and J('ia/juge-etat.json')['actif'] == 1)
+T('pas deux fois pour rien', not juge.apprend(A, dict(reviews=rep), C))
+B.lit = lit0
+A.juge = juge.avis(A, r)
+T('fausse alerte habituelle écartée', not analyse.signalee(A, neuve, r))
+T('photo ressemblant aux privées arrêtée', analyse.signalee(A, vraie, r))
+T('très suspecte toujours arrêtée', analyse.signalee(A, forte, r))
+T('cas limite rattrapé', analyse.signalee(A, limite, r))
+T('réglage coupé : pas de juge', juge.avis(A, {**r, 'iaJuge': 0}) is None)
+E = J('ia/juge-etat.json')['essai']
+T('essai : aucune privée perdue au niveau élevé', E['high']['privees'] == E['high']['privees_apres'] and E['high']['apres'] < E['high']['avant'], E)
+k1 = '/photo/2021/2021-02 Vacances/IMG_0017.jpg'
+e = rs.normal(size=768)
+A.J['objets'].met(k1, 'x|o', A.vec('objets', 768).met(e / np.linalg.norm(e)))
+A.J['intime'].met(k1, 'x|' + C, [.6, .25, ''])
+ix = {i[4]: i for i in J('index.json')['items']}
+analyse.publie(A, {k: (i[0], i[3], 0, R + k) for k, i in ix.items()}, B.config(), r, {})
+i1 = next(i for i in J('private.json')['items'] if i[0] == k1)
+T('fausse alerte marquée 0', i1[8:] == [0], i1)
+cf = B.config()
+c0 = B.corrections()
+T('famille : cachée tant que le propriétaire n’a pas répondu', k1 in famille.interdites(c0, cf) and k1 not in famille.interdites({**c0, 'settings': {**c0.get('settings', {}), 'jugeFamille': 1}}, cf))
+open(D + '/ia/juge.npz', 'wb').write(b'abime')
+T('fichier du juge abîmé : règle habituelle', juge.avis(A, r) is None)
+os.unlink(D + '/ia/juge.npz')
+os.unlink(D + '/ia/juge-etat.json')
+A.J['intime'].ote(k1)
+for k in (*rep, neuve, vraie, forte, limite):
+    A.J['intime'].ote(k)
+    A.J['objets'].ote(k)
+A.flush()
+
+# Nouveautés
+passe()
+d0 = '/homes/proprio/Photos/A trier/direct.jpg'
+os.makedirs(os.path.dirname(R + d0), exist_ok=True)
+shutil.copy2(R + '/photo/2020/2020-01 Vacances/IMG_0008.jpg', R + d0)
+open(R + d0, 'ab').write(b'direct')
+n = J('recents.json')['n']
+passe()
+T('dépôt sans réponse : rien de neuf', J('recents.json')['n'] == n)
+co(reviews={d0: 'ok'})
+passe()
+Q = J('recents.json')
+nk = [i[4] for l in Q['l'] if l['n'] > n for i in l.get('p') or []]
+T('nouveauté annoncée, dépôt noté comme rangé', len(nk) == 1 and 'direct' in nk[0] and d0 in Q['depots'] and d0 in J('index.json')['depots'], (nk, Q['depots']))
+co(settings=dict(rangePrive=1), reviews={nk[0]: 'private'})
+passe()
+Q = J('recents.json')
+T('puis retirée partout si gardée privée', nk[0] in Q['l'][-1]['m'] and not any(i[4] == nk[0] for l in Q['l'] for i in l.get('p') or []))
+co(settings=dict(rangePrive=0), reviews={nk[0]: None})
+passe()
+d1 = '/homes/proprio/Photos/A trier/secret.jpg'
+shutil.copy2(R + '/photo/2020/2020-01 Vacances/IMG_0008.jpg', R + d1)
+open(R + d1, 'ab').write(b'secret')
+co(reviews={d1: 'private'})
+passe()
+Q = J('private.json')
+T('dépôt gardé privé : dans Privées, pas dans la photothèque', Q['ou'].get(d1) == '/home/Photos/A trier/secret.jpg' and d1 not in cles() and not any('secret' in k for k in cles()))
+
+# Cacher à quelqu’un, et albums des proches
+co(settings=dict(partageOk=1), partage={'zoe': dict(m='tout'), 'leo': dict(m='tout')})
+passe()
+Z, Y = R + '/homes/zoe/SyPhotos', R + '/homes/leo/SyPhotos'
+sien = next(i[4] for i in J('index.json')['items'] if len(i) > 5 and 'zoe' in i[5] and i[4] in cles(Z))
+c1, c2 = sorted(k for k in cles(Z) if '/2019/' in k)[:2]
+co(cache={c1: ['zoe'], sien: ['zoe']}, albums={'m1': dict(n='À moi', t=1, p={c1: 1, c2: 1}, u=['zoe'])})
+passe()
+T('photo cachée : absente partout, même de l’album', c1 not in cles(Z) and not any(c1 in open(Z + '/' + f, encoding='utf8').read() for f in os.listdir(Z) if f.endswith('.json') and f != 'recents.json') and not any(i[4] == c1 for l in J('recents.json', Z)['l'] for i in l.get('p') or []) and c1 in cles(Y))
+T('sa copie est retirée', sum(len(F) for _, _, F in os.walk(Z + '/Photos')) == len(cles(Z)))
+T('ses propres photos ne peuvent pas lui être cachées', sien in cles(Z))
+c = J('corrections.json', Z)
+T('membres et droit d’ajouter', c['membres'] == ['proprio', 'leo'] and c['ajout'] == 1 and 'cache' not in c, c.get('membres'))
+T('nouveautés du proche : la photo cachée est retirée', c1 in J('recents.json', Z)['l'][-1]['m'])
+B.ecrit('moi.json', dict(albums={'k1': dict(n='Pour vous', t=5, p={sien: 1, c1: 1, '/photo/zz.jpg': 1}, u=['proprio', 'leo', 'inconnu']), 'x:y': dict(n='Piège', p={sien: 1}, u=['proprio'])}), Z)
+passe()
+a = B.corrections()['albums']
+T('album d’un proche : ce qu’il voit, vers des comptes ouverts', a.get('zoe:k1', {}).get('p') == {sien: 1} and a['zoe:k1']['u'] == ['leo', 'proprio'] and a['m1']['n'] == 'À moi' and len(a) == 2, a)
+T('reçu par l’autre proche', J('corrections.json', Y)['albums'].get('zoe:k1', {}).get('par') == 'zoe')
+B.ecrit('moi.json', {}, Z)
+passe()
+T('retiré chez lui : retiré partout', list(B.corrections()['albums']) == ['m1'] and not J('corrections.json', Y)['albums'])
+co(partage={'leo': dict(m='')})
+passe()
+T('refermé : plus aucune donnée, ni nouveautés', not os.path.exists(Y + '/index.json') and not os.path.exists(Y + '/recents.json'))
+
+# Veille
+vrai, plus = time.time, [0]
+time.time = lambda: vrai() + plus[0]
+w = direct.Veille(cf)
+T('veille : rien au départ', not w.tour())
+co(favs={c2: 1})
+T('veille : un favori ne lance rien', not w.tour())
+co(cache={c2: ['zoe']})
+w.tour()
+T('veille : attend la fin d’une série', not w.tour())
+plus[0] = 11
+T('veille : photo cachée, passage lancé', w.tour())
+w.a, plus[0] = 0, 12
+T('veille : puis calme', not w.tour())
+open(D + '/corrections.json', 'r+').write('{')
+T('veille : écriture en cours, attend', not w.tour())
+time.time = vrai
+B.ecrit('corrections.json', {k: v for k, v in c0.items()})
+v = open(D + '/ia/verrou', 'w')
+import fcntl
+fcntl.flock(v, fcntl.LOCK_EX)
+T('passage déjà en cours : signalé', direct.passage() == 3)
+v.close()
+T('passage court', direct.passage() == 0)
+
 print(ok, 'réussis,', len(ko), 'en échec', ko)
 if not ko:
     shutil.rmtree(R)

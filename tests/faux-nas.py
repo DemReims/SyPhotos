@@ -2,7 +2,7 @@
    python3 tests/faux-nas.py web 3000 8765          puis http://127.0.0.1:8765/SyPhotos/
    python3 tests/faux-nas.py web 3000 8765 neuf     premier lancement, avec l'assistant
    python3 tests/faux-nas.py web 0 8765 <dossier SyPhotos>   données écrites par le moteur (fabrique.py) ou de démonstration (demo.py)"""
-import http.server,json,urllib.parse as U,os,random,re,sys,struct,zlib
+import http.server,json,urllib.parse as U,os,random,re,sys,struct,time,zlib
 W=sys.argv[1];random.seed(3);NB=int(sys.argv[2]) or 400;MODE=sys.argv[4] if len(sys.argv)>4 else '';MOI=os.path.basename(os.path.dirname(MODE.rstrip('/'))) if MODE not in('','neuf') else 'camille';items=[];faces={};EV=['Noël','Vacances','Anniversaire','Plage','']
 for n in range(NB):
     y=2005+n*21//NB;m=random.randint(1,12);e=EV[n//40%5];p=f'{y}/{y}-{m:02}{" "+e if e else ""}/f{n}.jpg';o='/photo/'+p;items.append([p,f'{y}-{m:02}-{random.randint(1,28):02}T12:00:00',1,1000+n,o])
@@ -21,6 +21,8 @@ F['private.json'].update(scanned=6,total=6);F['tag-visages.json']=dict(p={},g={}
 F['avis.json']={};F['dates-proposees.json']=dict(f={},g=[])
 F['config.json']=dict(v=1,proprietaire='camille',dossiers=['/photo'],comptes=['zoe'],perso=0,ignores=[],analyse=1,modeles=dict(visages='yunet'),licences={})
 COR=dict(names={f'p{k}':f'Personne {k}' for k in range(0,40,2)},merges={},rejects={},reviews={x[0]:'private' for x in sc[:3]},settings={},links={},self={})
+F['ia/partage-etat.json']=dict(comptes=['leo','zoe'],pret=True,zoe=dict(ouvert=True,demande=True,visibles=NB,regle=['tout',None]));COR['partage']=dict(zoe=dict(m='tout',sans=1))
+UP={};MT={};ECH=[0];PROCHE={};QUI=[MOI]   # envois reçus, dates des fichiers, pannes voulues, moi.json, compte connecté : réglés par /__pose pendant les essais
 def png(s):
     c=bytes((zlib.crc32(s.encode())>>k)&255 for k in(0,8,16));raw=(b'\0'+c*60)*40;ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',60,40,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
 class H(http.server.BaseHTTPRequestHandler):
@@ -29,10 +31,25 @@ class H(http.server.BaseHTTPRequestHandler):
         b=b if isinstance(b,bytes) else json.dumps(b).encode();s.send_response(c);s.send_header('content-type',t);s.send_header('content-length',str(len(b)));s.send_header('cache-control','no-store');s.end_headers();s.wfile.write(b)
     def do_POST(s):
         global COR
-        b=s.rfile.read(int(s.headers['content-length']));m=re.search(rb'filename="(\w+)\.json"\r\n.*?\r\n\r\n(.*?)\r\n--',b,re.S)
+        b=s.rfile.read(int(s.headers['content-length']))
+        if s.path.startswith('/__pose'):
+            n=s.path.split('=')[1];d=json.loads(b)
+            if n=='efface':[UP.pop(k,None) for k in d]
+            elif n=='echec':ECH[0]=d
+            elif n=='qui':QUI[0]=d;COR.update(membres=[MOI],ajout=1)
+            elif n=='corrections.json':COR.update(d)
+            else:F[n]=d
+            MT[n]=MT.get(n,1)+1;return s.out(dict(success=True))
+        if b'/A trier' in b[:400]:
+            if ECH[0]:ECH[0]-=1;return s.out(dict(success=False,error=dict(code=407)))
+            n=re.search(rb'filename="([^"]+)"',b)[1].decode();c=b.split(b'filename="',1)[1].split(b'\r\n\r\n',1)[1].rsplit(b'\r\n--',1)[0];t=int(re.search(rb'name="mtime"\r\n\r\n(\d+)',b)[1])
+            if n in UP:return s.out(dict(success=False,error=dict(code=414)))
+            time.sleep(.15);UP[n]=(len(c),t/1000);return s.out(dict(success=True,data=dict(blSkip=False)))
+        m=re.search(rb'filename="(\w+)\.json"\r\n.*?\r\n\r\n(.*?)\r\n--',b,re.S)
         if not m:return s.out(dict(success=False,error=dict(code=101)))
-        d=json.loads(m[2])
+        d=json.loads(m[2]);MT[m[1].decode()+'.json']=MT.get(m[1].decode()+'.json',1)+1
         if m[1]==b'corrections':COR=d
+        elif m[1]==b'moi':PROCHE.clear();PROCHE.update(d)
         else:F[m[1].decode()+'.json']=d
         s.out(dict(success=True))
     def do_GET(s):
@@ -41,17 +58,19 @@ class H(http.server.BaseHTTPRequestHandler):
             f=u.path[10:] or 'index.html';p=os.path.join(W,f)
             return s.out(open(p,'rb').read(),{'html':'text/html','js':'text/javascript','css':'text/css','json':'application/json','bin':'application/octet-stream'}.get(f.rsplit('.',1)[-1],'image/png')) if os.path.isfile(p) and '..' not in f else s.out(b'',c=404)
         if a.endswith('Auth'):return s.out(dict(success=True,data=dict(synotoken='')))
-        if a.endswith('NormalUser'):return s.out(dict(success=True,data=dict(username=MOI)))
+        if a.endswith('NormalUser'):return s.out(dict(success=True,data=dict(username=QUI[0])))
         if a.endswith('Thumb'):return s.out(*vraie(q['path'])) if MODE and MODE!='neuf' else s.out(png(q['path']),'image/png')
         if a.endswith('List') and q['method']=='list_share':return s.out(dict(success=True,data=dict(shares=[dict(path='/'+n,name=n,isdir=True) for n in('home','homes','photo','video')])))
         if a.endswith('List') and q.get('folder_path')=='/homes':return s.out(dict(success=True,data=dict(files=[dict(name=n,path='/homes/'+n,isdir=True) for n in('camille','zoe','leo')])))
         if a.endswith('List') and q['method']=='getinfo' and '/homes/' in q['path']:return s.out(dict(success=True,data=dict(files=[{'code':408} for _ in json.loads(q['path'])])))
-        if a.endswith('List') and q['method']=='getinfo':return s.out(dict(success=True,data=dict(files=[dict(additional=dict(time=dict(mtime=1),size=len(json.dumps(F[os.path.basename(p)])))) if os.path.basename(p) in F else {} for p in json.loads(q['path'])])))
+        if a.endswith('List') and q['method']=='getinfo':return s.out(dict(success=True,data=dict(files=[dict(additional=dict(time=dict(mtime=MT.get(os.path.basename(p),1)),size=len(json.dumps(F.get(os.path.basename(p),0))))) if (os.path.basename(p) in F or p.endswith('corrections.json')) and not(QUI[0]!=MOI and p.endswith('config.json')) else {} for p in json.loads(q['path'])])))
         if a.endswith('List') and MODE not in('','neuf'):
             d=MODE+'/../../..'+q['folder_path'].replace('/home/','/homes/'+MOI+'/',1);return s.out(dict(success=True,data=dict(files=[dict(name=n,path=q['folder_path']+'/'+n,isdir=False,additional=dict(size=os.path.getsize(d+'/'+n),time=dict(mtime=1.7e9))) for n in(sorted(os.listdir(d)) if os.path.isdir(d) else [])])))
-        if a.endswith('List'):return s.out(dict(success=True,data=dict(files=[dict(name=f'd{k}.jpg',path=f'/home/Photos/A trier/d{k}.jpg',isdir=False,additional=dict(size=9,time=dict(mtime=1.7e9))) for k in range(4)] if q['folder_path'].endswith('A trier') and MODE in('','neuf') else [])))
+        if a.endswith('List'):return s.out(dict(success=True,data=dict(files=[dict(name=f'd{k}.jpg',path=f'/home/Photos/A trier/d{k}.jpg',isdir=False,additional=dict(size=9,time=dict(mtime=1.7e9))) for k in range(4)]+[dict(name=n,path='/home/Photos/A trier/'+n,isdir=False,additional=dict(size=z,time=dict(mtime=t))) for n,(z,t) in UP.items()] if q['folder_path'].endswith('A trier') and MODE in('','neuf') else [])))
         if a.endswith('Download'):
-            n=os.path.basename(q['path']);charge();return s.out(COR if n=='corrections.json' else F[n]) if n in F or n=='corrections.json' else s.out(dict(success=False,error=dict(code=408)))
+            n=q['path'].split('SyPhotos/')[-1];n=n if n in F else os.path.basename(n);charge()
+            if n=='moi.json' and MODE in('','neuf'):return s.out(PROCHE)
+            return s.out(COR if n=='corrections.json' else F[n]) if n in F or n=='corrections.json' else s.out(dict(success=False,error=dict(code=408)))
         s.out(dict(success=False,error=dict(code=1)))
 def charge():
     global COR,F
