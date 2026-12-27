@@ -27,8 +27,10 @@ python3 tests/test_modeles.py                 # téléchargement et reprise, san
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
 python3 tests/test_contribution.py            # contrôle des contributions
-sh paquet/construire.sh 0.1.0-0001            # dist/SyPhotos-0.1.0-0001.spk
+sh paquet/construire.sh 0.2.0-0002            # dist/SyPhotos-0.2.0-0002.spk
 ```
+
+L'app a aussi cinq essais à coller dans la console du navigateur, sur le faux NAS : `tests/essai-local.js`, `essai-ajout.js`, `essai-malin.js`, `essai-pages.js` et `essai-proche.js`. La première ligne de chacun explique comment le lancer.
 
 Règles du projet :
 

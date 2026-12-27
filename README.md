@@ -19,7 +19,7 @@
 SyPhotos a été **créée avec l'aide de [Claude](https://claude.com), dans le but de dépasser les limitations de l'app native** Synology Photos. Tu continues d'envoyer tes photos avec l'outil de Synology ; SyPhotos lit les mêmes dossiers et propose une interface plus complète et des fonctions avancées.
 
 > [!WARNING]
-> **Première version, à considérer comme une bêta.** Le moteur et l'app sont essayés sur des images fabriquées, mais ce paquet n'a pas encore été installé sur un vrai NAS. Garde une sauvegarde de tes photos ailleurs que sur le NAS, et commence sans activer les options qui touchent aux fichiers.
+> **Version jeune, à considérer comme une bêta.** Le moteur et l'app sont essayés sur des images fabriquées, mais ce paquet n'a pas encore été installé sur un vrai NAS. Les changements de chaque version sont dans [NOUVEAUTES.md](NOUVEAUTES.md). Garde une sauvegarde de tes photos ailleurs que sur le NAS, et commence sans activer les options qui touchent aux fichiers.
 
 ## Toutes les fonctions
 
@@ -79,6 +79,8 @@ Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont en
 
 **Et pour la famille.** Les photos privées et celles à vérifier ne sont jamais montrées à un proche, et le filtre est alors au niveau le plus prudent, quel que soit ton réglage. Un proche peut aussi retirer ses propres photos de la photothèque commune.
 
+**L'app apprend de tes réponses.** Quand tu as gardé 60 photos privées, le NAS compare chaque nouvelle photo signalée à celles que tu as déjà jugées, et n'arrête plus les fausses alertes habituelles. Cet apprentissage part de zéro : il est propre à ton NAS et n'en sort pas. Une photo très suspecte reste toujours à vérifier. Pour la famille, il ne compte que si tu l'actives. Il demande la recherche d'objets, et se coupe dans Réglages, Photos intimes.
+
 > Aucune détection n'est parfaite : certaines photos passent, d'autres sont signalées à tort. Regarde toujours l'aperçu avant d'ouvrir un accès.
 
 ### Partager avec la famille
@@ -89,11 +91,13 @@ Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont en
 
 **Voir comme.** Affiche l'app telle qu'un proche la verra, sans rien enregistrer.
 
-**Albums partagés.** Partage un seul album avec les comptes de ton choix : sans autre accès, ils ne verront que lui.
+**Partager des photos ou un album.** Choisis des photos, puis les personnes : elles reçoivent un album. Sans autre accès, elles ne verront que lui. Un proche peut aussi te partager les photos qu'il voit, à toi ou aux autres comptes ouverts.
+
+**Cacher une photo à quelqu'un.** Elle disparaît chez cette personne, même dans un album. Chacun garde toujours les siennes. Les informations d'une photo indiquent qui la voit.
 
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Partage, compte par compte"><br><em>Partage, compte par compte</em></p>
 
-**Ce qu'un proche peut faire.** Regarder, garder ses favoris et ses réglages, nommer un visage encore sans nom. Il peut supprimer, dater ou rendre privées **ses propres photos seulement**. Ce qu'il supprime passe par ta corbeille.
+**Ce qu'un proche peut faire.** Regarder, ajouter des photos, garder ses favoris et ses réglages, nommer un visage encore sans nom. Il peut supprimer, dater ou rendre privées **ses propres photos seulement**. Ce qu'il supprime passe par ta corbeille.
 
 ### Faire le tri
 
@@ -113,7 +117,7 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 
 **Corriger une date.** Pour une photo ou une sélection, avec le jour, le mois ou seulement l'année. Le fichier n'est pas modifié, sauf si tu actives l'écriture dans les fichiers.
 
-**À trier.** Dépose des photos dans le dossier `Photos/A trier` de ton espace personnel : toi seul les vois, et elles ne rejoignent la photothèque qu'après ta réponse.
+**À trier.** Ajoute des photos avec le bouton « + » en choisissant « Décider plus tard », ou dépose-les dans le dossier `Photos/A trier` de ton espace personnel : toi seul les vois, et elles ne rejoignent la photothèque qu'après ta réponse.
 
 <p align="center"><img src="docs/a-trier.jpg" width="820" alt="À trier"><br><em>À trier</em></p>
 
@@ -125,9 +129,13 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 
 <p align="center"><img src="docs/albums.jpg" width="820" alt="Albums et événements"><br><em>Albums et événements</em></p>
 
+**Albums intelligents.** Choisis des critères : personne, animal, tag, lieu, pays, objet, événement, années, photos, vidéos ou favoris. Les photos qui correspondent y entrent toutes seules, les nouvelles aussi. Tu peux en créer un depuis un filtre, et le partager.
+
 **Souvenirs du jour.** Les photos prises à la même date les autres années, sur la page d'accueil.
 
 **Diaporama.** En plein écran, de 3 à 12 secondes par photo, depuis la photothèque ou tes souvenirs.
+
+**Statistiques.** Photos et vidéos par année, mois et jour, personnes, lieux et objets les plus présents, place occupée par format. Un clic ouvre les photos concernées. Tout est calculé dans l'app, sur les photos visibles seulement : ni les privées, ni celles à vérifier, ni la corbeille.
 
 **Téléchargement.** L'original d'une photo, ou une archive `.zip` pour une sélection ou un album.
 
@@ -143,6 +151,10 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 
 ### Téléphones et fichiers
 
+**Ajouter depuis l'app.** Le bouton « + », ou un glisser-déposer sur ordinateur. Pour chaque envoi, tu choisis : **pour tous**, **privées** ou **décider plus tard**. Les photos s'affichent aussitôt, puis le NAS les range. Les fichiers envoyés restent aussi dans `Photos/A trier`.
+
+**Nouveautés en direct.** Les photos ajoutées apparaissent dans l'app ouverte, sans la recharger ni perdre ta place.
+
 **L'envoi reste celui de Synology.** L'app Synology Photos continue d'envoyer tes photos. SyPhotos peut ensuite les copier dans la photothèque commune, par année et par mois, puis vider le dossier du téléphone après relecture de chaque copie. Les photos à vérifier attendent ta réponse.
 
 **Tags et dates dans les fichiers.** Pour que d'autres logiciels les lisent, l'app peut les écrire dans les JPEG, sans recompresser l'image. Chaque original est gardé et tout peut être remis comme avant.
@@ -154,6 +166,8 @@ L'app propose, tu décides : rien n'est supprimé tout seul.
 **État du NAS.** Disques, protection contre une panne, place libre, photo la plus récente de chaque téléphone et tâches de l'app, relus toutes les 15 minutes. En cas de problème, un bandeau dans l'app et une notification DSM, une seule fois. Pratique quand un téléphone n'envoie plus rien depuis 7, 14 ou 30 jours.
 
 <p align="center"><img src="docs/etat.jpg" width="820" alt="État du NAS"><br><em>État du NAS</em></p>
+
+**Version.** La version installée et les nouveautés de chaque mise à jour, dans le menu de ton compte.
 
 **Sauvegarde de tes réponses.** Noms, tags, dates et albums sont copiés chaque jour sur le NAS, avec retour en arrière possible. Cela ne sauvegarde pas tes photos : garde une copie ailleurs, par exemple avec Hyper Backup.
 

@@ -19,7 +19,7 @@
 SyPhotos was **created with the help of [Claude](https://claude.com) to go beyond the limits of the native** Synology Photos app. You keep uploading with Synology's own tool; SyPhotos reads the same folders and adds a fuller interface and advanced features.
 
 > [!WARNING]
-> **First release, treat it as a beta.** The engine and the app are tested on generated pictures, but this package has not been installed on a real NAS yet. Keep a backup of your photos somewhere other than the NAS, and start without the options that touch your files.
+> **Early release, treat it as a beta.** The engine and the app are tested on generated pictures, but this package has not been installed on a real NAS yet. Changes are listed in [NOUVEAUTES.md](NOUVEAUTES.md). Keep a backup of your photos somewhere other than the NAS, and start without the options that touch your files.
 
 ## All features
 
@@ -79,6 +79,8 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **What family sees.** Private photos and those awaiting review are never shown to a relative, and the filter is then at its most cautious level whatever your setting. Relatives can also withdraw their own photos from the shared library.
 
+**It learns from your answers.** Once you have kept 60 photos private, the NAS compares each newly flagged photo with those you already judged and stops raising the usual false alarms. It starts from scratch: what it learns belongs to your NAS and never leaves it. A highly suspicious photo is always left for you to review. It only affects what family sees if you turn that on. It needs object search, and can be turned off.
+
 > No detection is perfect: some photos get through, others are flagged by mistake. Always check the preview before opening access.
 
 ### Share with family
@@ -89,11 +91,13 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **View as.** Shows the app as a relative will see it, without saving anything.
 
-**Shared albums.** Share a single album with the accounts you choose: without other access, that is all they see.
+**Share photos or an album.** Pick photos, then people: they receive an album. Without other access, that is all they see. Relatives can also share the photos they see with you or with other open accounts.
+
+**Hide a photo from someone.** It disappears for that person, even inside an album. Everyone always keeps their own photos. A photo's details show who can see it.
 
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Sharing, account by account"><br><em>Sharing, account by account</em></p>
 
-**What a relative can do.** Browse, keep their own favourites and settings, name a face that has no name yet. They can delete, date or make private **their own photos only**. What they delete goes through your bin.
+**What a relative can do.** Browse, add photos, keep their own favourites and settings, name a face that has no name yet. They can delete, date or make private **their own photos only**. What they delete goes through your bin.
 
 ### Clean up
 
@@ -113,7 +117,7 @@ The app suggests, you decide: nothing is deleted on its own.
 
 **Fix a date.** For one photo or a selection, with a day, a month or just a year. The file is not changed unless you turn on writing to files.
 
-**À trier (to sort).** Drop photos into `Photos/A trier` in your personal space: only you see them, and they join the library only after you answer.
+**À trier (to sort).** Add photos with the "+" button and choose to decide later, or drop them into `Photos/A trier` in your personal space: only you see them, and they join the library only after you answer.
 
 <p align="center"><img src="docs/a-trier.jpg" width="820" alt="To sort"><br><em>To sort</em></p>
 
@@ -125,9 +129,13 @@ The app suggests, you decide: nothing is deleted on its own.
 
 <p align="center"><img src="docs/albums.jpg" width="820" alt="Albums and events"><br><em>Albums and events</em></p>
 
+**Smart albums.** Pick criteria: person, pet, tag, place, country, object, event, years, photos, videos or favourites. Matching photos join on their own, including new ones. Create one from a filter, and share it if you like.
+
 **Memories of the day.** Photos taken on the same date in other years, on the home page.
 
 **Slideshow.** Full screen, 3 to 12 seconds per photo, from the library or your memories.
+
+**Statistics.** Photos and videos by year, month and weekday, the people, places and objects that appear most, and space used by format. Click to open the matching photos. Everything is worked out in the app from visible photos only: private photos, those awaiting review and the bin are left out.
 
 **Download.** The original of one photo, or a `.zip` archive for a selection or an album.
 
@@ -143,6 +151,10 @@ The app suggests, you decide: nothing is deleted on its own.
 
 ### Phones and files
 
+**Add from the app.** Use the "+" button, or drag and drop on a computer. For each upload you choose: **for everyone**, **private** or **decide later**. Photos show up at once, then the NAS files them. Uploaded files also stay in `Photos/A trier`.
+
+**Live updates.** New photos appear in the open app without reloading or losing your place.
+
 **Uploading stays with Synology.** The Synology Photos app keeps sending your photos. SyPhotos can then copy them into the shared library, by year and month, and empty the phone folder after re-reading every copy. Photos to review wait for your answer.
 
 **Tags and dates in files.** So that other software can read them, the app can write them into JPEG files without recompressing the picture. Every original is kept and everything can be restored.
@@ -154,6 +166,8 @@ The app suggests, you decide: nothing is deleted on its own.
 **NAS health.** Drives, protection against a drive failure, free space, the latest photo from each phone and the app's tasks, read every 15 minutes. If something is wrong, you get a banner in the app and one DSM notification. Handy when a phone has sent nothing for 7, 14 or 30 days.
 
 <p align="center"><img src="docs/etat.jpg" width="820" alt="NAS health"><br><em>NAS health</em></p>
+
+**Version.** The installed version and what changed in each update, in your account menu.
 
 **Backup of your answers.** Names, tags, dates and albums are copied on the NAS every day, with rollback. This does not back up your photos: keep a copy elsewhere, for example with Hyper Backup.
 
