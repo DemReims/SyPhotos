@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.demreims.syphotos.tv">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-feature android:name="android.software.leanback" android:required="false"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <!-- Connexion non chiffrée permise par Android, mais limitée par Adresse.java aux adresses du réseau de la maison -->
+  <application android:label="@string/nom" android:icon="@mipmap/icone" android:banner="@drawable/banniere" android:theme="@style/Plein" android:allowBackup="false" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
+    <activity android:name=".Ecran" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="syphotos"/></intent-filter>
+    </activity>
+    <service android:name=".Veille" android:exported="true" android:label="@string/nom" android:permission="android.permission.BIND_DREAM_SERVICE">
+      <intent-filter><action android:name="android.service.dreams.DreamService"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </service>
+  </application>
+</manifest>
