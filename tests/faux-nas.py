@@ -22,7 +22,17 @@ F['avis.json']={};F['dates-proposees.json']=dict(f={},g=[])
 F['config.json']=dict(v=1,proprietaire='camille',dossiers=['/photo'],comptes=['zoe'],perso=0,ignores=[],analyse=1,modeles=dict(visages='yunet'),licences={})
 COR=dict(names={f'p{k}':f'Personne {k}' for k in range(0,40,2)},merges={},rejects={},reviews={x[0]:'private' for x in sc[:3]},settings={},links={},self={})
 F['ia/partage-etat.json']=dict(comptes=['leo','zoe'],pret=True,zoe=dict(ouvert=True,demande=True,visibles=NB,regle=['tout',None]));COR['partage']=dict(zoe=dict(m='tout',sans=1))
-UP={};MT={};ECH=[0];PROCHE={};QUI=[MOI]   # envois reçus, dates des fichiers, pannes voulues, moi.json, compte connecté : réglés par /__pose pendant les essais
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','moteur'));import tele   # la liste télé est écrite par le vrai moteur
+VUES={};VDIR=os.environ.get('VIDEOS','')   # VIDEOS=<dossier avec large.mp4, tourne.mp4 et legere.mp4> : de vraies vidéos à lire sur l'app Android
+def film(k):
+    f,p=[('large',1.7778),('tourne',.5625),('legere',.5625)][len(VUES)%3];VUES[k]=f;return ['films-tv/legere' if f=='legere' else '',p]
+def tv():
+    I=[i[:] for i in F['index.json']['items'] if i[4] not in COR['reviews']]
+    for n,i in enumerate(I):
+        if n%97==5:i[0]=i[0][:-3]+'mp4';i[4]='/photo/'+i[0]   # quelques vidéos
+    return tele.compact({**{k:F[k] for k in('people.json','tags.json','lieux.json','animaux.json','objets.json')},'index.json':dict(root='/photo/',items=I),'corrections.json':{**COR,'pets':{'g1':'Moka'},'albums':{'a':dict(n='Mon album',t=1,p={i[4]:1 for i in I[5:300:7]})}}},[i[4] for i in I[2:400:9]],['p6'],film)[0]
+if NB>=400 and MODE=='':F['tv.json']=tv();F['ecrans.json']=dict(v=1,stop=1);F['ia/tele-etat.json']=dict(camille=dict(sig=[],visibles=len(F['tv.json']['p'])))
+PANNE={};UP={};MT={};ECH=[0];PROCHE={};QUI=[MOI]   # envois reçus, dates des fichiers, pannes voulues, moi.json, compte connecté : réglés par /__pose pendant les essais
 def png(s):
     c=bytes((zlib.crc32(s.encode())>>k)&255 for k in(0,8,16));raw=(b'\0'+c*60)*40;ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',60,40,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
 class H(http.server.BaseHTTPRequestHandler):
@@ -36,6 +46,7 @@ class H(http.server.BaseHTTPRequestHandler):
             n=s.path.split('=')[1];d=json.loads(b)
             if n=='efface':[UP.pop(k,None) for k in d]
             elif n=='echec':ECH[0]=d
+            elif n=='panne':PANNE.update(d)   # {fichier: nombre de lectures ratées}
             elif n=='qui':QUI[0]=d;COR.update(membres=[MOI],ajout=1)
             elif n=='corrections.json':COR.update(d)
             else:F[n]=d
@@ -67,7 +78,13 @@ class H(http.server.BaseHTTPRequestHandler):
         if a.endswith('List') and MODE not in('','neuf'):
             d=MODE+'/../../..'+q['folder_path'].replace('/home/','/homes/'+MOI+'/',1);return s.out(dict(success=True,data=dict(files=[dict(name=n,path=q['folder_path']+'/'+n,isdir=False,additional=dict(size=os.path.getsize(d+'/'+n),time=dict(mtime=1.7e9))) for n in(sorted(os.listdir(d)) if os.path.isdir(d) else [])])))
         if a.endswith('List'):return s.out(dict(success=True,data=dict(files=[dict(name=f'd{k}.jpg',path=f'/home/Photos/A trier/d{k}.jpg',isdir=False,additional=dict(size=9,time=dict(mtime=1.7e9))) for k in range(4)]+[dict(name=n,path='/home/Photos/A trier/'+n,isdir=False,additional=dict(size=z,time=dict(mtime=t))) for n,(z,t) in UP.items()] if q['folder_path'].endswith('A trier') and MODE in('','neuf') else [])))
+        if a.endswith('Download') and VDIR and q['path'].endswith('.mp4'):
+            b=open(f"{VDIR}/{VUES.get(q['path'],'legere')}.mp4",'rb').read();r=re.match(r'bytes=(\d+)-(\d*)',s.headers.get('range') or '');x,y=(int(r[1]),int(r[2] or len(b)-1)) if r else (0,len(b)-1);s.send_response(206 if r else 200);s.send_header('content-type','video/mp4');s.send_header('accept-ranges','bytes');s.send_header('content-length',str(y-x+1))
+            if r:s.send_header('content-range',f'bytes {x}-{y}/{len(b)}')
+            s.end_headers();s.wfile.write(b[x:y+1]);return
         if a.endswith('Download'):
+            p=os.path.basename(q['path'])
+            if PANNE.get(p,0)>0:PANNE[p]-=1;return s.out(b'',c=502)
             n=q['path'].split('SyPhotos/')[-1];n=n if n in F else os.path.basename(n);charge()
             if n=='moi.json' and MODE in('','neuf'):return s.out(PROCHE)
             return s.out(COR if n=='corrections.json' else F[n]) if n in F or n=='corrections.json' else s.out(dict(success=False,error=dict(code=408)))
@@ -85,4 +102,5 @@ def vraie(p):
     except Exception:return png(p),'image/png'
 if MODE=='neuf':F={}
 charge()
+http.server.ThreadingHTTPServer.request_queue_size=128   # le navigateur ouvre beaucoup de connexions à la fois
 http.server.ThreadingHTTPServer(('127.0.0.1',int(sys.argv[3])),H).serve_forever()
