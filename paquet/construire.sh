@@ -1,15 +1,15 @@
 #!/bin/sh
-# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans service ni droits particuliers.   sh paquet/construire.sh 0.4.0-0006
+# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans droits particuliers.   sh paquet/construire.sh 0.5.0-0009
 set -e
 cd "$(dirname "$0")/.."
-V=${1:-0.4.0-0006}
+V=${1:-0.5.0-0009}
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 export COPYFILE_DISABLE=1
 mkdir -p "$B/p/ui/images" "$B/p/moteur" "$B/s/scripts" "$B/s/conf" dist
-cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/app.css web/sw.js web/tv.html web/tv.js web/tv.css web/villes.bin web/manifest.json "$B/p/ui/"
-sed -E "s#(src=\"(app|plus|ajout|pages|assistant)\.js|href=\"app\.css)\"#\1?v=$V\"#g" web/index.html > "$B/p/ui/index.html"
-[ "$(grep -o "?v=$V" "$B/p/ui/index.html" | wc -l | tr -d ' ')" = 6 ]
+cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/liens.js web/app.css web/sw.js web/tv.html web/tv.js web/tv.css web/villes.bin web/manifest.json "$B/p/ui/"
+sed -E "s#(src=\"(app|plus|ajout|pages|assistant|liens)\.js|href=\"app\.css)\"#\1?v=$V\"#g" web/index.html > "$B/p/ui/index.html"
+[ "$(grep -o "?v=$V" "$B/p/ui/index.html" | wc -l | tr -d ' ')" = 7 ]
 sed -E "s#(src=\"tv\.js|href=\"tv\.css)\"#\1?v=$V\"#g" web/tv.html > "$B/p/ui/tv.html"
 [ "$(grep -o "?v=$V" "$B/p/ui/tv.html" | wc -l | tr -d ' ')" = 2 ]
 # Ne jamais nommer un fichier « style.css » dans ui/ : DSM le charge sur son propre bureau et ses menus deviennent illisibles.
@@ -59,9 +59,15 @@ W='[{"type":"dsm","relpath":"etc/dsm.SyPhotos.conf"}]'
 echo "{\"web-config\":{\"nginx-static-config\":{\"enable\":$W,\"disable\":$W}}}" > "$B/s/conf/resource"
 echo '{"defaults":{"run-as":"package"}}' > "$B/s/conf/privilege"
 for f in preinst postinst preuninst postuninst preupgrade postupgrade start-stop-status; do printf '#!/bin/sh\nexit 0\n' > "$B/s/scripts/$f"; done
+# Partage par lien : petit serveur isolé, sous le compte du paquet. Il n'écoute que si l'option est activée dans l'app.
+mkdir -p "$B/p/partage"
+cp partage/serveur.py partage/page.html partage/page.js partage/page.css "$B/p/partage/"
+cp partage/service.sh "$B/s/scripts/start-stop-status"
+for f in postinst postupgrade; do printf '#!/bin/sh\nsh /var/packages/SyPhotos/scripts/start-stop-status start\nexit 0\n' > "$B/s/scripts/$f"; done
+for f in preupgrade preuninst; do printf '#!/bin/sh\nsh /var/packages/SyPhotos/scripts/start-stop-status stop\nexit 0\n' > "$B/s/scripts/$f"; done
 chmod 755 "$B"/s/scripts/*
 chmod -R u=rwX,go=rX "$B/p"
-tar --format ustar --uid 0 --gid 0 -czf "$B/s/package.tgz" -C "$B/p" ui etc moteur LICENSE LICENCES-TIERCES.md
+tar --format ustar --uid 0 --gid 0 -czf "$B/s/package.tgz" -C "$B/p" ui etc moteur partage LICENSE LICENCES-TIERCES.md
 MD5=$(md5 -q "$B/s/package.tgz" 2>/dev/null || md5sum "$B/s/package.tgz" | cut -d' ' -f1)
 cat > "$B/s/INFO" <<I
 package="SyPhotos"
