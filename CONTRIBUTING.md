@@ -29,7 +29,7 @@ python3 tests/test_modeles.py                 # téléchargement et reprise, san
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
 python3 tests/test_contribution.py            # contrôle des contributions
-sh paquet/construire.sh 0.3.1-0005            # dist/SyPhotos-0.3.1-0005.spk
+sh paquet/construire.sh 0.4.0-0006            # dist/SyPhotos-0.4.0-0006.spk
 sh android/essai.sh                           # lecture de l'adresse du NAS
 ```
 

@@ -19,7 +19,7 @@
 SyPhotos was **created with the help of [Claude](https://claude.com) to go beyond the limits of the native** Synology Photos app. You keep uploading with Synology's own tool; SyPhotos reads the same folders and adds a fuller interface and advanced features.
 
 > [!WARNING]
-> **Early release, treat it as a beta.** The engine and the app are tested on generated pictures, but this package has not been installed on a real NAS yet. Changes are listed in [NOUVEAUTES.md](NOUVEAUTES.md). Keep a backup of your photos somewhere other than the NAS, and start without the options that touch your files.
+> **Early release, treat it as a beta.** The engine and the app are tested on generated pictures. A first successful install on a real NAS was reported (DSM 7.4), but not every feature was tried there. Changes are listed in [NOUVEAUTES.md](NOUVEAUTES.md). Keep a backup of your photos somewhere other than the NAS, and start without the options that touch your files.
 
 ## All features
 
@@ -96,6 +96,8 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 **Hide a photo from someone.** It disappears for that person, even inside an album. Everyone always keeps their own photos. A photo's details show who can see it.
 
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Sharing, account by account"><br><em>Sharing, account by account</em></p>
+
+**Share a private photo.** Optional. In **Privées**, show a chosen photo to someone who already sees the whole library, and stop whenever you like. Relatives can do the same with theirs. The person receives a copy in their `SyPhotos/Partagé avec moi` folder; anything they saved elsewhere stays with them. Without Btrfs, that copy uses space.
 
 **What a relative can do.** Browse, add photos, keep their own favourites and settings, name a face that has no name yet. They can delete, date or make private **their own photos only**. What they delete goes through your bin.
 
@@ -221,6 +223,12 @@ No SSH, no command line, no root.
 **Android TV** (optional): download `SyPhotosTV.apk` from [Releases](../../releases), open it on the TV and allow the install, then type the NAS address, such as `192.168.1.10`. QuickConnect and untrusted certificates are not supported.
 
 **Uninstall** from Package Center, then delete the scheduled task. Your photos are untouched. The `SyPhotos` folder in your home remains: it holds the app's bin, private photos and kept originals, so look inside before deleting it.
+
+## Frequently asked questions
+
+**My `home/Photos` pictures do not show up.** That is expected: Synology Photos has a shared space (`photo`) and a personal space for each account (`home/Photos`). SyPhotos only follows the first one by default. Open Réglages, Installation, "Dossiers, comptes et modèles", then turn on **Mon espace personnel**. Photos stay where they are and appear after an upcoming run, every 15 minutes. Only the personal space of the account that installed SyPhotos can be shown, and never to others.
+
+**How do I give someone access?** Create a DSM account for them without administrator rights, family or not. In Réglages, Partage, choose what they see, check it with **Voir comme**, then give your go-ahead. They open `https://<your-nas>/SyPhotos/` with their account. To show only a few photos, select them and choose "Partager ou cacher…".
 
 ## Privacy
 

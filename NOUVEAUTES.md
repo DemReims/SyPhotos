@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 0.4.0 (28 décembre 2026)
+
+- **Espace personnel** : l'assistant explique la différence entre `photo` et `home/Photos`, et signale quand ce dernier contient des fichiers.
+- **Partage** : la marche à suivre est affichée étape par étape.
+- **Photos privées** : un choix pour voir tout, seulement les photos ou seulement les vidéos.
+- **Partager une photo privée** (coupé au départ) : montre les photos que tu choisis à quelqu'un qui voit déjà toute la photothèque, et arrête quand tu veux.
+- **Correction** : des photos pouvaient disparaître de l'écran juste après l'ouverture de l'app, jusqu'au rechargement. Les fichiers n'étaient pas touchés.
+- **Direct** : la liste suit les gros changements sans recharger la page.
+- **Téléphones** : une photo complète est copiée après une minute au lieu de cinq.
+
+*In English: clearer help about personal space and sharing, photo/video filter and optional one-by-one sharing in Private, fixes photos vanishing from the screen after opening, live updates for large changes, faster phone copies.*
+
 ## 0.3.1 (27 décembre 2026)
 
 - **Démarrage** : après une courte coupure du réseau, les lieux, tags, objets et animaux arrivent sans recharger la page.

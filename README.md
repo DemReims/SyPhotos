@@ -19,7 +19,7 @@
 SyPhotos a été **créée avec l'aide de [Claude](https://claude.com), dans le but de dépasser les limitations de l'app native** Synology Photos. Tu continues d'envoyer tes photos avec l'outil de Synology ; SyPhotos lit les mêmes dossiers et propose une interface plus complète et des fonctions avancées.
 
 > [!WARNING]
-> **Version jeune, à considérer comme une bêta.** Le moteur et l'app sont essayés sur des images fabriquées, mais ce paquet n'a pas encore été installé sur un vrai NAS. Les changements de chaque version sont dans [NOUVEAUTES.md](NOUVEAUTES.md). Garde une sauvegarde de tes photos ailleurs que sur le NAS, et commence sans activer les options qui touchent aux fichiers.
+> **Version jeune, à considérer comme une bêta.** Le moteur et l'app sont essayés sur des images fabriquées. Une première installation réussie sur un vrai NAS nous a été signalée (DSM 7.4), mais toutes les fonctions n'y ont pas été essayées. Les changements de chaque version sont dans [NOUVEAUTES.md](NOUVEAUTES.md). Garde une sauvegarde de tes photos ailleurs que sur le NAS, et commence sans activer les options qui touchent aux fichiers.
 
 ## Toutes les fonctions
 
@@ -96,6 +96,8 @@ Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont en
 **Cacher une photo à quelqu'un.** Elle disparaît chez cette personne, même dans un album. Chacun garde toujours les siennes. Les informations d'une photo indiquent qui la voit.
 
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Partage, compte par compte"><br><em>Partage, compte par compte</em></p>
+
+**Partager une photo privée.** En option. Dans **Privées**, montre une photo choisie à quelqu'un qui voit déjà toute la photothèque, et arrête quand tu veux. Un proche peut faire de même avec les siennes. La personne en reçoit une copie dans son dossier `SyPhotos/Partagé avec moi` ; ce qu'elle a déjà enregistré ailleurs lui reste. Sans Btrfs, cette copie prend de la place.
 
 **Ce qu'un proche peut faire.** Regarder, ajouter des photos, garder ses favoris et ses réglages, nommer un visage encore sans nom. Il peut supprimer, dater ou rendre privées **ses propres photos seulement**. Ce qu'il supprime passe par ta corbeille.
 
@@ -246,6 +248,21 @@ Adresse directe : `https://<ton-nas>/SyPhotos/`
 **Android TV** (facultatif) : télécharge `SyPhotosTV.apk` depuis la page [Releases](../../releases), ouvre-le sur la télévision et autorise l'installation. Tape ensuite l'adresse du NAS, par exemple `192.168.1.10`. QuickConnect et les certificats non reconnus ne conviennent pas.
 
 **Désinstaller** : Centre de paquets, SyPhotos, Désinstaller, puis supprime la tâche planifiée. Tes photos ne bougent pas. Le dossier `SyPhotos` de ton espace personnel reste : il contient ta corbeille, tes photos privées et les originaux gardés. Regarde dedans avant de l'effacer.
+
+## Questions fréquentes
+
+**Mes photos de `home/Photos` n'apparaissent pas.** C'est normal : Synology Photos a deux emplacements, l'espace partagé (`photo`) et l'espace personnel de chaque compte (`home/Photos`). SyPhotos ne suit que le premier au départ. Ouvre Réglages, Installation, « Dossiers, comptes et modèles », puis active **Mon espace personnel**. Tes photos restent à leur place et apparaissent après un prochain passage, toutes les 15 minutes.
+
+**Et l'espace personnel des autres comptes ?** Il n'est pas lu. Seul celui du compte qui a installé SyPhotos peut être affiché, et il n'est jamais montré aux autres. SyPhotos peut en revanche copier vers `photo` ce que leurs téléphones envoient, si tu actives cette option avec leur accord.
+
+**Comment donner un accès à quelqu'un ?**
+
+1. Crée-lui un compte dans DSM, sans droit d'administration. Famille ou non, c'est pareil.
+2. Dans Réglages, Partage, choisis ce qu'il voit : les photos où une personne apparaît, ou toute la photothèque.
+3. Regarde le résultat avec **Voir comme**, puis donne ton feu vert.
+4. Il ouvre `https://<ton-nas>/SyPhotos/` avec son compte.
+
+Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager ou cacher… ».
 
 ## Vie privée
 
