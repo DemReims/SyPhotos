@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 0.5.0 (28 décembre 2026)
+
+- **Mise à jour depuis l'app** : quand une nouvelle version est publiée, SyPhotos la propose et DSM l'installe après ton accord. La recherche se coupe dans Réglages, Installation.
+- **Personnes** : la fiche est mieux présentée, avec l'âge, les années sur toute la largeur et les dates importantes en un coup d'œil.
+- **Effet verre** sur les portraits, léger ou prononcé, et fond aux couleurs d'une photo. Les deux se règlent ou se coupent dans Réglages, Affichage.
+- **Partage par lien** (coupé au départ) : montre des photos à quelqu'un sans compte sur le NAS. Copies chiffrées, durée limitée, et chaque appareil autorisé par toi. Il faut une adresse ouverte sur Internet : l'app te guide, avec Tailscale (sans toucher à la box) ou avec ta propre adresse.
+- **Page « Partages »** : tout ce qui est ouvert, réuni au même endroit, avec de quoi l'arrêter.
+
+*In English: optional encrypted sharing by link for people without an account, a page listing everything you share, update from within the app, after your go-ahead (checking can be turned off), redesigned person page, optional glass effect on portraits.*
+
 ## 0.4.0 (28 décembre 2026)
 
 - **Espace personnel** : l'assistant explique la différence entre `photo` et `home/Photos`, et signale quand ce dernier contient des fichiers.

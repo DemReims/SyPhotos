@@ -23,7 +23,7 @@ SyPhotos a été **créée avec l'aide de [Claude](https://claude.com), dans le 
 
 ## Toutes les fonctions
 
-[Retrouver](#retrouver-ses-photos) · [Photos intimes et privées](#photos-intimes-et-privées) · [Famille](#partager-avec-la-famille) · [Tri](#faire-le-tri) · [Albums et souvenirs](#albums-et-souvenirs) · [Affichage](#regarder-et-personnaliser) · [Téléphones et fichiers](#téléphones-et-fichiers) · [État du NAS](#surveiller-le-nas)
+[Retrouver](#retrouver-ses-photos) · [Photos intimes et privées](#photos-intimes-et-privées) · [Famille](#partager-avec-la-famille) · [Lien](#partager-par-lien-sans-compte) · [Tri](#faire-le-tri) · [Albums et souvenirs](#albums-et-souvenirs) · [Affichage](#regarder-et-personnaliser) · [Téléphones et fichiers](#téléphones-et-fichiers) · [État du NAS](#surveiller-le-nas)
 
 Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont enregistrées sur le NAS et te suivent sur tous tes appareils.
 
@@ -98,6 +98,44 @@ Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont en
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Partage, compte par compte"><br><em>Partage, compte par compte</em></p>
 
 **Partager une photo privée.** En option. Dans **Privées**, montre une photo choisie à quelqu'un qui voit déjà toute la photothèque, et arrête quand tu veux. Un proche peut faire de même avec les siennes. La personne en reçoit une copie dans son dossier `SyPhotos/Partagé avec moi` ; ce qu'elle a déjà enregistré ailleurs lui reste. Sans Btrfs, cette copie prend de la place.
+
+**La page Partages.** Tout ce qui est ouvert, réuni au même endroit : liens, accès des comptes, albums et photos privées partagées, avec de quoi les arrêter.
+
+### Partager par lien, sans compte
+
+Coupé au départ : Réglages, Partage. Pour montrer des photos à quelqu'un qui n'a pas de compte sur ton NAS.
+
+**Deux protections au choix.**
+
+- **Appareil autorisé**, le plus sûr. La personne ouvre le lien et te lit le code affiché sur son écran. Tu l'autorises dans l'app. Le lien ne s'ouvre que sur cet appareil : volé ou transféré, il ne sert à rien.
+- **Phrase secrète.** La personne tape six mots tirés au hasard. Donne-les autrement que le lien, par exemple de vive voix.
+
+**Ce qui sort du NAS.** Des copies seulement, sans lieu, date ni nom d'appareil, chiffrées avant de quitter ton compte (AES-256-GCM) et déchiffrées sur l'appareil de l'invité. Les photos privées, à vérifier, cachées à un proche, à la corbeille ou d'un espace personnel n'entrent jamais dans un lien.
+
+**Quand ça s'arrête.** Tu choisis de 1 à 90 jours et tu peux arrêter avant. Les copies sont alors effacées du NAS. Ce que la personne a déjà enregistré reste chez elle.
+
+**Ce qu'il faut préparer.** Une adresse publique en `https`, réservée aux liens. Deux façons, au choix ; l'app guide pour les deux.
+
+*Avec Tailscale, conseillé pour débuter.* Rien à régler sur la box, pas de nom de domaine à acheter, et tes invités n'installent rien.
+
+1. Télécharge le paquet Synology sur [le site de Tailscale](https://pkgs.tailscale.com/stable/#spks), puis installe-le à la main dans le Centre de paquets. Celui du Centre de paquets n'est plus suivi.
+2. Ouvre Tailscale sur le NAS et crée un compte.
+3. Copie la commande affichée dans Réglages, Partage, et exécute-la une fois dans le Planificateur de tâches, avec l'utilisateur root. Elle active « Funnel », la fonction de Tailscale qui ouvre une adresse publique, pour le service des liens seulement.
+4. Reviens dans l'app : elle affiche l'accord à donner sur le site de Tailscale, puis retrouve ton adresse en `.ts.net`.
+
+Les données passent par les relais de Tailscale, qui ne peuvent pas les lire. Le débit est limité : une vidéo peut être lente. Le nom du NAS devient public, choisis-en un neutre.
+
+*Avec ta propre adresse.*
+
+1. Un nom qui mène à ta box : un sous-domaine à toi, ou une adresse Synology (Panneau de configuration, Accès externe, DDNS).
+2. Panneau de configuration, Portail de connexion, Avancé, **Proxy inversé**. Source : HTTPS, ton adresse, port 443. Destination : HTTP, `localhost`, port `28791`.
+3. Un certificat pour cette adresse (Panneau de configuration, Sécurité, Certificat).
+4. Le port 443 de la box dirigé vers le NAS. N'ouvre pas les ports de DSM (5000 et 5001) : les liens n'en ont pas besoin.
+5. L'adresse à saisir dans Réglages, Partage, avec un bouton pour l'essayer.
+
+> Ouvrir une adresse vers son NAS n'est jamais anodin. Le service des liens est petit et isolé : il tourne sous le compte du paquet, sans droit sur tes photos ni sur les clés, et refuse de s'ouvrir s'il découvre qu'il peut les lire. Tant que l'option est coupée, il n'écoute pas. Si tu n'es pas à l'aise avec ces réglages, crée plutôt un compte à la personne.
+
+L'analyse doit être activée, car ses bibliothèques refont les copies. Les vidéos demandent le paquet « Advanced Media Extensions », et 300 Mo au plus chacune.
 
 **Ce qu'un proche peut faire.** Regarder, ajouter des photos, garder ses favoris et ses réglages, nommer un visage encore sans nom. Il peut supprimer, dater ou rendre privées **ses propres photos seulement**. Ce qu'il supprime passe par ta corbeille.
 
@@ -205,6 +243,7 @@ Au départ, **aucune photo n'est déplacée, renommée ni supprimée**. Chaque a
 | Sortir les photos privées | Du dossier commun vers ton espace personnel |
 | Écrire tags et dates | Dans les JPEG, sans recompresser. L'original est gardé |
 | Vider la corbeille | Après 30 jours |
+| Partage par lien | Ouvre à un invité les photos choisies, par une adresse publique que tu règles toi-même |
 
 ### Nom des fichiers
 
@@ -247,7 +286,7 @@ Adresse directe : `https://<ton-nas>/SyPhotos/`
 
 **Android TV** (facultatif) : télécharge `SyPhotosTV.apk` depuis la page [Releases](../../releases), ouvre-le sur la télévision et autorise l'installation. Tape ensuite l'adresse du NAS, par exemple `192.168.1.10`. QuickConnect et les certificats non reconnus ne conviennent pas.
 
-**Désinstaller** : Centre de paquets, SyPhotos, Désinstaller, puis supprime la tâche planifiée. Tes photos ne bougent pas. Le dossier `SyPhotos` de ton espace personnel reste : il contient ta corbeille, tes photos privées et les originaux gardés. Regarde dedans avant de l'effacer.
+**Désinstaller** : Centre de paquets, SyPhotos, Désinstaller, puis supprime la tâche planifiée. Si tu utilises les liens, coupe d'abord l'option et attends une minute, pour que leurs copies soient effacées. Tes photos ne bougent pas. Le dossier `SyPhotos` de ton espace personnel reste : il contient ta corbeille, tes photos privées et les originaux gardés. Regarde dedans avant de l'effacer.
 
 ## Questions fréquentes
 
@@ -262,12 +301,16 @@ Adresse directe : `https://<ton-nas>/SyPhotos/`
 3. Regarde le résultat avec **Voir comme**, puis donne ton feu vert.
 4. Il ouvre `https://<ton-nas>/SyPhotos/` avec son compte.
 
-Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager ou cacher… ».
+Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager ou cacher… ». La personne ne veut pas de compte ? Regarde le [partage par lien](#partager-par-lien-sans-compte).
+
+**Comment mettre à jour ?** Une fois par jour, ton NAS regarde sur GitHub si une nouvelle version existe. Si c'est le cas, il télécharge le paquet et contrôle son empreinte, puis l'app te la propose. Clique sur ton compte, puis sur la version en bas du menu, et choisis **Mettre à jour**. Rien ne s'installe sans ton accord, et il faut un compte administrateur de DSM. Si DSM refuse, l'app te donne le paquet et la marche à suivre dans le Centre de paquets. Les versions 0.4.0 et plus anciennes n'ont pas ce bouton : installe la suivante à la main une dernière fois.
 
 ## Vie privée
 
 - Toute l'analyse se fait sur le NAS. Aucune photo, aucun nom, aucune statistique n'est envoyée.
-- Internet sert seulement à télécharger les bibliothèques, les modèles et la liste des villes, depuis PyPI, GitHub, Hugging Face et GeoNames.
+- Seule exception, coupée au départ et décidée par toi : les photos que tu mets dans un [lien](#partager-par-lien-sans-compte). Elles sont chiffrées sur ton NAS et déchiffrées chez ton invité. Si tu choisis Tailscale, elles passent par ses relais, qui ne peuvent pas les lire. Aucune trace des visites n'est gardée par SyPhotos.
+- La clé d'un lien reste sur ton NAS tant qu'il est actif. Elle est effacée à l'arrêt, et n'est jamais copiée dans les sauvegardes de tes réponses.
+- Internet sert seulement à télécharger les bibliothèques, les modèles et la liste des villes, depuis PyPI, GitHub, Hugging Face et GeoNames, et à chercher les mises à jour sur GitHub une fois par jour. Cette recherche n'envoie rien sur toi ni sur tes photos ; elle se coupe dans Réglages, Installation.
 - Les données (`homes/<toi>/SyPhotos`) ne sont lisibles que par toi et les administrateurs du NAS.
 - Regrouper des visages crée des données biométriques. Pour un usage hors du cadre familial, renseigne-toi sur la loi.
 
@@ -280,6 +323,8 @@ Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager 
 - Un fichier déplacé ou renommé par SyPhotos peut sortir des albums de Synology Photos.
 - Certaines vidéos anciennes (AVI, WMV) ne se lisent pas dans le navigateur.
 - La préparation des vidéos allégées a été essayée sur un Mac, pas encore sur un vrai NAS.
+- Le parcours avec Tailscale suit sa documentation, mais n'a pas encore été essayé sur un vrai NAS. Funnel est encore en bêta chez Tailscale.
+- Le partage par lien a été essayé sur un Mac, avec de vrais navigateurs et des attaques simulées, pas encore sur un NAS avec cette version publique. Il n'a pas été audité par un spécialiste.
 - L'application Android TV a été essayée sur un appareil virtuel, pas encore sur une vraie télévision.
 
 ## Contribuer

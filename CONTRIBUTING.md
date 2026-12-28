@@ -16,6 +16,7 @@
 |---|---|
 | `web/` | l'app, en JavaScript sans framework ; `assistant.js` est le premier lancement |
 | `moteur/` | l'analyse et les actions sur les fichiers, en Python 3.8 (celui de DSM) |
+| `partage/` | le petit serveur isolé des partages par lien et la page que voient les invités |
 | `paquet/` | la construction du `.spk` |
 | `android/` | application Android TV, sans Gradle : `construire.sh`, `essai.sh` |
 | `tests/` | faux NAS, images fabriquées et essais |
@@ -28,8 +29,10 @@ python3 tests/test_films.py                   # vidéos pour la télévision (ff
 python3 tests/test_modeles.py                 # téléchargement et reprise, sans internet
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
+python3 tests/test_liens.py                   # partage par lien et attaques simulées (ffmpeg, cv2, cryptography)
+node tests/essai-liens.mjs                    # partage par lien, de bout en bout, dans de vrais navigateurs (Chrome)
 python3 tests/test_contribution.py            # contrôle des contributions
-sh paquet/construire.sh 0.4.0-0006            # dist/SyPhotos-0.4.0-0006.spk
+sh paquet/construire.sh 0.5.0-0009            # dist/SyPhotos-0.5.0-0009.spk
 sh android/essai.sh                           # lecture de l'adresse du NAS
 ```
 
@@ -38,7 +41,7 @@ L'app a aussi six essais à coller dans la console du navigateur, sur le faux NA
 Règles du projet :
 
 1. Rien ne touche aux fichiers de l'utilisateur sans une option coupée au départ, un retour possible et un essai dans `tests/test_moteur.py`.
-2. Rien ne sort du NAS.
+2. Rien ne sort du NAS, sauf les photos que l'utilisateur met lui-même dans un lien, chiffrées.
 3. Pas de nouvelle dépendance sans raison forte.
 4. Une proposition de changement (**pull request**) par sujet, avec une phrase qui explique pourquoi.
 
@@ -59,6 +62,6 @@ Tu peux lancer le premier contrôle toi-même : `git diff main | python3 outils/
 
 ## In English
 
-No coding needed: tell us which NAS model and DSM version you tried, open an issue with what you did and what happened, or help translate the interface. **Never post real photos, names or personal paths.** For code, see the table and commands above. Three rules: nothing touches the user's files without a switch that is off by default, a way back and a test; nothing leaves the NAS; one topic per pull request. Issues in English are welcome. Anyone may propose a change; nothing is merged without a full review, done with Claude's help, and then the owner's approval. Hidden text, instructions aimed at an AI, obfuscated code and unexplained binaries are refused.
+No coding needed: tell us which NAS model and DSM version you tried, open an issue with what you did and what happened, or help translate the interface. **Never post real photos, names or personal paths.** For code, see the table and commands above. Three rules: nothing touches the user's files without a switch that is off by default, a way back and a test; nothing leaves the NAS except photos the user puts in a link, encrypted; one topic per pull request. Issues in English are welcome. Anyone may propose a change; nothing is merged without a full review, done with Claude's help, and then the owner's approval. Hidden text, instructions aimed at an AI, obfuscated code and unexplained binaries are refused.
 
 Par ta contribution, tu acceptes qu'elle soit publiée sous licence MIT. / Contributions are licensed under MIT.

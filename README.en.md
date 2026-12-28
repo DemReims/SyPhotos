@@ -23,7 +23,7 @@ SyPhotos was **created with the help of [Claude](https://claude.com) to go beyon
 
 ## All features
 
-[Find](#find-your-photos) · [Intimate and private photos](#intimate-and-private-photos) · [Family](#share-with-family) · [Clean-up](#clean-up) · [Albums and memories](#albums-and-memories) · [Display](#view-and-customise) · [Phones and files](#phones-and-files) · [NAS health](#watch-over-the-nas)
+[Find](#find-your-photos) · [Intimate and private photos](#intimate-and-private-photos) · [Family](#share-with-family) · [Link](#share-by-link-no-account-needed) · [Clean-up](#clean-up) · [Albums and memories](#albums-and-memories) · [Display](#view-and-customise) · [Phones and files](#phones-and-files) · [NAS health](#watch-over-the-nas)
 
 Every page can be hidden and every type of analysis turned off. Your answers are stored on the NAS and follow you on all your devices.
 
@@ -98,6 +98,27 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 <p align="center"><img src="docs/partage.jpg" width="820" alt="Sharing, account by account"><br><em>Sharing, account by account</em></p>
 
 **Share a private photo.** Optional. In **Privées**, show a chosen photo to someone who already sees the whole library, and stop whenever you like. Relatives can do the same with theirs. The person receives a copy in their `SyPhotos/Partagé avec moi` folder; anything they saved elsewhere stays with them. Without Btrfs, that copy uses space.
+
+**The Partages page.** Everything currently open in one place: links, account access, albums and shared private photos, each with a way to stop it.
+
+### Share by link, no account needed
+
+Off by default: Réglages, Partage. For showing photos to someone without an account on your NAS.
+
+- **Approved device** (safest): the person opens the link and reads you the code on their screen, and you approve it in the app. The link then only opens on that device.
+- **Secret phrase**: six random words, to be given separately from the link.
+
+Only copies leave the NAS. Location, date and device are stripped, and the copies are encrypted (AES-256-GCM) and decrypted on the guest's device. Private, to-review, hidden or deleted photos never enter a link. Links last 1 to 90 days, can be stopped at any time, and their copies are then erased.
+
+**What you need**: a public `https` address used only for links. The app guides you through either way.
+
+*With Tailscale, best for beginners*: no router setting, no domain name, nothing for guests to install. Install the Synology package from [Tailscale's site](https://pkgs.tailscale.com/stable/#spks) (the Package Center one is no longer maintained), sign in, then run once, as root in Task Scheduler, the command shown in Réglages, Partage. It turns on Tailscale Funnel for the link service only. The app then shows the approval link and finds your `.ts.net` address. Traffic goes through Tailscale's relays, which cannot read it; speed is limited and the NAS name becomes public.
+
+*With your own address*: in DSM, Control Panel, Login Portal, Advanced, **Reverse Proxy**: source HTTPS, your address, port 443; destination HTTP, `localhost`, port `28791`. Add a certificate, forward port 443 to the NAS, then enter the address in Réglages, Partage. Do not open the DSM ports (5000 and 5001).
+
+> Opening an address to your NAS is never trivial. The link service is small and isolated: it runs as the package user, without access to your photos or keys, and refuses to open if it finds it can read them. While the option is off, it does not listen. If you are unsure, create an account for the person instead.
+
+Analysis must be turned on. Videos need Advanced Media Extensions and are limited to 300 MB each.
 
 **What a relative can do.** Browse, add photos, keep their own favourites and settings, name a face that has no name yet. They can delete, date or make private **their own photos only**. What they delete goes through your bin.
 
@@ -222,7 +243,7 @@ No SSH, no command line, no root.
 
 **Android TV** (optional): download `SyPhotosTV.apk` from [Releases](../../releases), open it on the TV and allow the install, then type the NAS address, such as `192.168.1.10`. QuickConnect and untrusted certificates are not supported.
 
-**Uninstall** from Package Center, then delete the scheduled task. Your photos are untouched. The `SyPhotos` folder in your home remains: it holds the app's bin, private photos and kept originals, so look inside before deleting it.
+**Uninstall** from Package Center, then delete the scheduled task. If you use links, turn the option off first and wait a minute so their copies are erased. Your photos are untouched. The `SyPhotos` folder in your home remains: it holds the app's bin, private photos and kept originals, so look inside before deleting it.
 
 ## Frequently asked questions
 
@@ -230,12 +251,16 @@ No SSH, no command line, no root.
 
 **How do I give someone access?** Create a DSM account for them without administrator rights, family or not. In Réglages, Partage, choose what they see, check it with **Voir comme**, then give your go-ahead. They open `https://<your-nas>/SyPhotos/` with their account. To show only a few photos, select them and choose "Partager ou cacher…".
 
+**How do I update?** Once a day, your NAS checks GitHub for a new version. If there is one, it downloads the package and checks its fingerprint, then the app offers it: click your account, then the version at the bottom of the menu, and choose **Mettre à jour**. Nothing is installed without your go-ahead, and a DSM administrator account is needed. If DSM refuses, the app gives you the package and the manual steps. Versions up to 0.4.0 do not have this button: install the next one by hand one last time.
+
 ## Privacy
 
-All analysis runs on the NAS. No photo, name or statistic is sent anywhere. The internet is only used to download libraries, models and the city list from PyPI, GitHub, Hugging Face and GeoNames. Grouping faces creates biometric data: check your local law for anything beyond family use.
+All analysis runs on the NAS. No photo, name or statistic is sent anywhere. The one exception, off by default, is the photos you put in a [link](#share-by-link-no-account-needed): they are encrypted on your NAS and decrypted on your guest's device, passing through Tailscale's relays if you choose that option. The internet is only used to download libraries, models and the city list from PyPI, GitHub, Hugging Face and GeoNames, and to check GitHub for updates once a day (this sends nothing about you and can be turned off in Réglages, Installation). Grouping faces creates biometric data: check your local law for anything beyond family use.
 
 ## Known limits
 
+- The Tailscale path follows its documentation but has not been tried on a real NAS yet. Funnel is still in beta at Tailscale.
+- Sharing by link was tested on a Mac, with real browsers and simulated attacks, not yet on a NAS with this public version. It has not been audited by a specialist.
 - The interface is in French only for now. Translations are very welcome.
 - The intimate-photo check makes mistakes both ways. Preview before opening access.
 - Face thresholds for the OpenCV model are cautious and were not measured on real libraries.
