@@ -277,3 +277,6 @@ body:has(#box:not([hidden])) #fond i,body:has(.dia) #fond i,body.boot #fond i{an
 .scols .row:not(.st):has(>.seg){flex-wrap:wrap;gap:10px 16px}.scols .row:has(>.seg)>div:first-child{flex:1 1 190px}.scols .row>.seg{flex:none;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .sbox .row:has(>:nth-child(3)):not(.st){flex-wrap:wrap;gap:12px}.sbox .row:has(>:nth-child(3)):not(.st)>div:first-child{flex:1 1 100%}.sbox .row>*{min-width:0;max-width:100%}.sbox .row.st{flex-wrap:wrap}.sbox .row.st>div{flex:1 1 200px}.sbox .row.st>.dot2{flex:none}
 .sbox .row:has(>:nth-child(3)):not(.st){justify-content:flex-start}
+
+/* Photos privées partagées */
+.pvb{position:absolute;left:6px;right:6px;bottom:6px;width:fit-content;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;pointer-events:none}
