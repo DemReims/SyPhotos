@@ -1,15 +1,15 @@
 #!/bin/sh
-# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans droits particuliers.   sh paquet/construire.sh 0.5.0-0009
+# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans droits particuliers.   sh paquet/construire.sh 0.6.0-0010
 set -e
 cd "$(dirname "$0")/.."
-V=${1:-0.5.0-0009}
+V=${1:-0.6.0-0010}
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 export COPYFILE_DISABLE=1
 mkdir -p "$B/p/ui/images" "$B/p/moteur" "$B/s/scripts" "$B/s/conf" dist
-cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/liens.js web/app.css web/sw.js web/tv.html web/tv.js web/tv.css web/villes.bin web/manifest.json "$B/p/ui/"
-sed -E "s#(src=\"(app|plus|ajout|pages|assistant|liens)\.js|href=\"app\.css)\"#\1?v=$V\"#g" web/index.html > "$B/p/ui/index.html"
-[ "$(grep -o "?v=$V" "$B/p/ui/index.html" | wc -l | tr -d ' ')" = 7 ]
+cp web/index.html web/app.js web/plus.js web/ajout.js web/pages.js web/assistant.js web/liens.js web/vif.js web/radar.js web/coffre.js web/app.css web/sw.js web/tv.html web/tv.js web/tv.css web/villes.bin web/manifest.json web/ordi.py "$B/p/ui/"
+sed -E "s#(src=\"(app|plus|ajout|pages|assistant|liens|vif|radar|coffre)\.js|href=\"app\.css)\"#\1?v=$V\"#g" web/index.html > "$B/p/ui/index.html"
+[ "$(grep -o "?v=$V" "$B/p/ui/index.html" | wc -l | tr -d ' ')" = 10 ]
 sed -E "s#(src=\"tv\.js|href=\"tv\.css)\"#\1?v=$V\"#g" web/tv.html > "$B/p/ui/tv.html"
 [ "$(grep -o "?v=$V" "$B/p/ui/tv.html" | wc -l | tr -d ' ')" = 2 ]
 # Ne jamais nommer un fichier « style.css » dans ui/ : DSM le charge sur son propre bureau et ses menus deviennent illisibles.
