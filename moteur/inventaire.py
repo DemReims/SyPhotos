@@ -102,7 +102,7 @@ def suit_reponses(co, M):
         if isinstance(c, dict) and c.get('k') in M:
             c['k'] = M[c['k']]
             ch = 1
-    for a in (co.get('albums') or {}).values():
+    for a in [*(co.get('albums') or {}).values(), *(co.get('liens') or {}).values()]:
         p = a.get('p') if isinstance(a, dict) else None
         if p and set(p) & set(M):
             a['p'] = {M.get(k, k): v for k, v in p.items()}

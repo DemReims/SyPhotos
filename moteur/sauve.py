@@ -15,7 +15,7 @@ def main(jour=None):
     jour = jour or time.strftime('%Y-%m-%d')
     if not os.path.exists(src) or os.path.exists(f'{S}/{jour}.json') and os.path.getmtime(f'{S}/{jour}.json') >= os.path.getmtime(src):
         return
-    d = B.corrections()
+    d = {k: v for k, v in B.corrections().items() if k != 'liens'}   # la clé d'un lien arrêté ne doit rester nulle part
     os.makedirs(S, 0o700, exist_ok=True)
     J = sorted(x for x in os.listdir(S) if re.fullmatch(r'\d{4}-\d\d-\d\d\.json', x))
     try:

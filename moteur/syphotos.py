@@ -9,7 +9,7 @@ import fcntl, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import analyse, famille, fichiers, inventaire, juge, modeles, nommage, prives, sante, sauve, tele
+import analyse, famille, fichiers, inventaire, juge, liens, maj, modeles, nommage, prives, sante, sauve, tele
 
 HEURES = dict(matin=(7, 10), soir=(19, 23), nuit=(0, 6))
 
@@ -25,6 +25,7 @@ class Passage:
         s.co = B.corrections()
         s.r = B.reglages(s.co)
         s.T = {}
+        s.v = maj.installee()
 
     def relit(s):
         s.cf, s.co = B.config() or s.cf, B.corrections()
@@ -36,7 +37,7 @@ class Passage:
 
     def entretien(s, rapide=False):
         """Le petit travail régulier, fait aussi pendant une longue analyse."""
-        for nom, f in (('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf))) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
+        for nom, f in (('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('partages par lien', lambda: liens.utile(s.co) and liens.lance()), ('mises à jour', lambda: maj.main(s.r))) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('surveillance', lambda: sante.main(s.cf)), ('partages par lien', lambda: liens.utile(s.co) and liens.lance()), ('mises à jour', lambda: maj.main(s.r))):
             try:
                 f()
             except Exception as e:   # une tâche secondaire en panne n'arrête pas les autres
@@ -161,13 +162,16 @@ class Passage:
                     if time.time() - t0 > (5 if B.RACINE else 600) or n and s.appel():   # montre l'avancement, relit les choix, prend les nouvelles photos
                         break
                     s.relit()
-                    if not actif():
+                    if not actif() or maj.installee() != s.v:
                         stop = True
                         break
                 fait += A.une(k, x, parties, Q, s.r)
             else:
                 stop = True
             A.flush()
+            if maj.installee() != s.v:   # l'app vient d'être mise à jour : la nouvelle version prend la suite
+                s.note(encours=0, fin=B.maintenant())
+                return fait
             s.publie(A, L, Q)
             if Q:
                 s.note(faites=fait, prog=progres(A, L, Q), intimeFini=int('intime' not in Q or not A.reste(L, {'intime': Q['intime']})))

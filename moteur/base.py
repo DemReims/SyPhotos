@@ -77,7 +77,7 @@ def dit(*a):
 
 # Tout ce qui agit sur les fichiers de l'utilisateur est à 0 tant qu'il ne l'a pas activé lui-même.
 REGLAGES = dict(ia=1, iaVisages=1, iaIntime='deux', iaAnimaux=1, iaObjets=1, iaJuge=1, jugeFamille=0, iaDoublons=1, iaRatees=1, iaQuand='toujours', iaSeuil='normal', iaCoeurs=2,
-                iaTaille=640, iaPasses=2, level='high', alerte=1, telSeuil=14, partageOk=0, direct=1, tele=0, teleFilms=0, pretPriv=0,
+                iaTaille=640, iaPasses=2, level='high', alerte=1, telSeuil=14, partageOk=0, direct=1, tele=0, teleFilms=0, pretPriv=0, lienPub=0, maj=1, majGo=0,
                 importTel=0, videPerso=0, rangePrive=0, inscrAuto=0, nomFormat='', nomTout=0)
 CONFIG = dict(v=1, proprietaire='', dossiers=['/photo'], ignores=[], perso=0, comptes=[], analyse=0, modeles={}, licences={})
 

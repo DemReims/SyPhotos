@@ -4,7 +4,7 @@ import fcntl, hashlib, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import famille, fichiers
+import famille, fichiers, liens
 
 TOUR, DUREE = 6, 3500
 REPONSES = ('reviews', 'albums', 'partage', 'cache', 'prete')
@@ -45,7 +45,7 @@ class Veille:
             L = [(p, s.lu(p)) for p, _ in m]
             if any(d is None and p.endswith('/corrections.json') for p, d in L):
                 return False   # écriture en cours : relu au tour suivant
-            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, [((d or {}).get('settings') or {}).get(k) for k in ('partageOk', 'tele', 'teleFilms', 'pretPriv')] if p.endswith('/corrections.json') else None) for p, d in L])
+            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, [((d or {}).get('settings') or {}).get(k) for k in ('partageOk', 'tele', 'teleFilms', 'pretPriv', 'maj', 'majGo')] if p.endswith('/corrections.json') else None) for p, d in L])
             if not debut and e != s.e:
                 s.a = t + 10   # laisse finir une série de réponses
             s.vu, s.e = m, e
@@ -75,11 +75,16 @@ def main():
     except OSError:
         return
     os.nice(10)
-    w, fin, moi, dernier = Veille(cf), time.time() + DUREE, os.stat(__file__).st_mtime_ns, 0
+    w, wl, fin, moi, dernier = Veille(cf), liens.Veille(), time.time() + DUREE, os.stat(__file__).st_mtime_ns, 0
     while time.time() < fin:
         time.sleep(TOUR)
         if not os.path.exists(__file__) or os.stat(__file__).st_mtime_ns != moi:   # app mise à jour ou retirée : laisse la place
             return
+        try:
+            if wl.tour():
+                wl.p = liens.lance()
+        except (OSError, ValueError) as e:
+            B.dit('liens :', type(e).__name__)
         try:
             if not w.tour() or time.time() - dernier < 20:
                 continue

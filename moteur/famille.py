@@ -125,7 +125,7 @@ def controle(out, co, cf, u, mode, qui):
             Z.append(f'{n} : {len(k - vus)} photos en trop')
     if (set(c['tags']) | set(c['dates']) | {k for a in c['albums'].values() for k in a['p']}) - vus:
         Z.append('réponses sur des photos cachées')
-    x = {'cache', 'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar', 'prete'} & set(c)
+    x = {'cache', 'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar', 'prete', 'liens'} & set(c)
     if x:
         Z.append('réponses privées : ' + ', '.join(sorted(x)))
     return Z
