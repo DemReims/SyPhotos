@@ -56,6 +56,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if 'Core.Package.Installation' in s.path:
             if DSM.get('erreur'):return s.out(dict(success=False,error=dict(code=DSM['erreur'])))
             SPK['envois']+=1;SPK['recu']=hashlib.sha256(b.split(b'name="file"',1)[1].split(b'\r\n\r\n',1)[1].rsplit(b'\r\n--',1)[0]).hexdigest();return s.out(dict(success=True,data=dict(id='Autre' if DSM.get('autre') else 'SyPhotos',version='0.6.0-0008',task_id='@SYNOPKG_UPLOAD_1',codesign_error=4532)))
+        if b'PasswordConfirm' in b[:200]:   # confirmation du mot de passe par DSM ; « essai » est le bon
+            q=dict(U.parse_qsl(b.decode()));return s.out(dict(success=True,data={}) if q.get('password')=='"essai"' and q.get('version')=='2' else dict(success=False,error=dict(code=3100)))
         if b'Core.Package.Installation' in b[:200]:
             q=dict(U.parse_qsl(b.decode()));SPK.update(tache=q.get('task_id'),type=q.get('type'))
             if DSM.get('refus'):return s.out(dict(success=False,error=dict(code=DSM['refus'])))
