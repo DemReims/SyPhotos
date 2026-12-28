@@ -14,7 +14,7 @@
 
 | Dossier | Contenu |
 |---|---|
-| `web/` | l'app, en JavaScript sans framework ; `assistant.js` est le premier lancement |
+| `web/` | l'app, en JavaScript sans framework ; `assistant.js` est le premier lancement, `ordi.py` l'outil de l'utilisateur pour prêter son ordinateur |
 | `moteur/` | l'analyse et les actions sur les fichiers, en Python 3.8 (celui de DSM) |
 | `partage/` | le petit serveur isolé des partages par lien et la page que voient les invités |
 | `paquet/` | la construction du `.spk` |
@@ -30,9 +30,11 @@ python3 tests/test_modeles.py                 # téléchargement et reprise, san
 python3 tests/faux-nas.py web 3000 8765       # puis http://127.0.0.1:8765/SyPhotos/
 python3 tests/faux-nas.py web 3000 8766 neuf  # premier lancement
 python3 tests/test_liens.py                   # partage par lien et attaques simulées (ffmpeg, cv2, cryptography)
+python3 tests/test_ordi.py                    # aide de l'ordinateur, sans SSH (cv2, onnxruntime) ; MODELES=<dossier> compare aussi les vrais modèles
 node tests/essai-liens.mjs                    # partage par lien, de bout en bout, dans de vrais navigateurs (Chrome)
+node tests/essai-direct.mjs                   # radar, réglages en direct, fichiers illisibles et verrou des Privées (Chrome)
 python3 tests/test_contribution.py            # contrôle des contributions
-sh paquet/construire.sh 0.5.0-0009            # dist/SyPhotos-0.5.0-0009.spk
+sh paquet/construire.sh 0.6.0-0010            # dist/SyPhotos-0.6.0-0010.spk
 sh android/essai.sh                           # lecture de l'adresse du NAS
 ```
 

@@ -73,6 +73,8 @@ Every page can be hidden and every type of analysis turned off. Your answers are
 
 **Privées (private).** The photos you keep to yourself, whether they were flagged or you picked them in the library. They leave the library, people, albums, memories and slideshow. The page shows them blurred on every visit, and you can put them back at any time.
 
+**Lock.** Optional, in Réglages, Cet appareil. Unblurring then needs Touch ID, Face ID, Windows Hello or your DSM password, asked again after 5 idle minutes. The app must be open over https. It protects a screen left open; it does not encrypt files.
+
 <p align="center"><img src="docs/privees.jpg" width="820" alt="Private photos, blurred on every visit"><br><em>Private photos, blurred on every visit</em></p>
 
 **Where the files are.** By default they do not move: photos are hidden in SyPhotos but still visible in DSM to anyone with access to the folder. An option moves them to your personal space, out of the shared folder.
@@ -194,6 +196,8 @@ Off by default: Réglages, Télévision.
 
 **Live updates.** New photos appear in the open app without reloading or losing your place.
 
+**Live analysis.** Réglages, Analyse shows a radar of the current photo and the latest ones, with progress, time left and what was found. Private, to-review or unchecked photos stay behind a padlock. Unreadable files are listed so you can retry or dismiss them.
+
 **Uploading stays with Synology.** The Synology Photos app keeps sending your photos. SyPhotos can then copy them into the shared library, by year and month, and empty the phone folder after re-reading every copy. Photos to review wait for your answer.
 
 **Tags and dates in files.** So that other software can read them, the app can write them into JPEG files without recompressing the picture. Every original is kept and everything can be restored.
@@ -229,9 +233,15 @@ Out of the box, **no photo is moved, renamed or deleted**. Each action is a sepa
 
 The first pass takes from a few hours to several days. It resumes where it stopped.
 
+### Speed it up with your computer
+
+If your NAS is slow, your computer can run the analysis instead, on its **processor** or **graphics card** (optional; Windows, Mac or Linux). The app suggests it when more than two hours of work remain, and guides you in Réglages, Analyse: enable SSH in DSM, install Python if needed, download the preconfigured tool, paste one command, then turn SSH off.
+
+Windows uses DirectML (NVIDIA, AMD, Intel), Linux uses NVIDIA cards, Mac uses the Apple chip. Each model is tried at start-up and the graphics card is kept only if it is faster and gives the same result. Previews travel from the NAS to your computer inside SSH and are not kept. SSH itself asks for your password; the tool never sees it. Never open the SSH port on your router. The NAS still needs a 64-bit processor.
+
 ## Install
 
-No SSH, no command line, no root.
+No SSH, no command line, no root (SSH is only for the optional help from your computer).
 
 1. In DSM, enable the user home service: Control Panel, User & Group, Advanced.
 2. Download the `.spk` file from [Releases](../../releases).
@@ -255,10 +265,11 @@ No SSH, no command line, no root.
 
 ## Privacy
 
-All analysis runs on the NAS. No photo, name or statistic is sent anywhere. The one exception, off by default, is the photos you put in a [link](#share-by-link-no-account-needed): they are encrypted on your NAS and decrypted on your guest's device, passing through Tailscale's relays if you choose that option. The internet is only used to download libraries, models and the city list from PyPI, GitHub, Hugging Face and GeoNames, and to check GitHub for updates once a day (this sends nothing about you and can be turned off in Réglages, Installation). Grouping faces creates biometric data: check your local law for anything beyond family use.
+All analysis runs at home: on the NAS, or on your computer if you choose so. No photo, name or statistic is sent anywhere. The one exception, off by default, is the photos you put in a [link](#share-by-link-no-account-needed): they are encrypted on your NAS and decrypted on your guest's device, passing through Tailscale's relays if you choose that option. The internet is only used to download libraries, models and the city list from PyPI, GitHub, Hugging Face and GeoNames, and to check GitHub for updates once a day (this sends nothing about you and can be turned off in Réglages, Installation). Grouping faces creates biometric data: check your local law for anything beyond family use.
 
 ## Known limits
 
+- Help from your computer was tested on a Mac with a simulated NAS and generated pictures. Windows, Linux, NVIDIA, AMD and Intel cards, and a real SSH connection to a NAS have not been tried yet.
 - The Tailscale path follows its documentation but has not been tried on a real NAS yet. Funnel is still in beta at Tailscale.
 - Sharing by link was tested on a Mac, with real browsers and simulated attacks, not yet on a NAS with this public version. It has not been audited by a specialist.
 - The interface is in French only for now. Translations are very welcome.

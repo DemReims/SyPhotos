@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 0.6.0 (28 décembre 2026)
+
+- **Aller plus vite avec ton ordinateur** (facultatif) : son processeur ou sa carte graphique analyse les photos à la place du NAS, sous Windows, Mac ou Linux. L'app le propose quand il reste beaucoup de travail et te guide dans Réglages, Analyse. Il faut activer SSH sur le NAS le temps du transfert.
+- **Analyse en direct** : Réglages, Analyse montre un radar avec la photo en cours et les dernières passées, l'avancement, le temps restant et ce qui a été trouvé, par le NAS ou par ton ordinateur. Une photo privée, à vérifier ou pas encore contrôlée y reste sous un cadenas.
+- **Verrou des photos privées** (coupé au départ) : empreinte, visage ou mot de passe DSM pour enlever le flou. À activer dans Réglages, Cet appareil, avec l'app ouverte en https.
+- **Réglages en direct** : un réglage changé sur un autre appareil se voit aussitôt, sans recharger.
+- **Demandes immédiates** : « Analyser maintenant » et « Relancer » commencent en quelques secondes, et une recherche coupée s'arrête après la photo en cours.
+- **Fichiers illisibles** : ils sont listés, avec « Voir », « Réessayer » et « Écarter », et ne bloquent rien.
+- **Doublons** : les nouveaux groupes s'affichent sans recharger la page.
+
+*In English: live analysis view with a radar of the latest photos, optional lock on private photos (Touch ID, Face ID, Windows Hello or DSM password), settings that follow your other devices live, immediate start on request, list of unreadable files; optional help from your computer's processor or graphics card to analyse photos faster, over SSH, with a step-by-step guide.*
+
 ## 0.5.0 (28 décembre 2026)
 
 - **Mise à jour depuis l'app** : quand une nouvelle version est publiée, SyPhotos la propose et DSM l'installe après ton accord. La recherche se coupe dans Réglages, Installation.

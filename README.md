@@ -73,6 +73,8 @@ Chaque page peut être masquée, chaque recherche coupée. Tes réponses sont en
 
 **Privées.** Les photos que tu gardes pour toi, qu'elles aient été signalées ou choisies par toi dans la photothèque. Elles disparaissent de la photothèque, des personnes, des albums, des souvenirs et du diaporama. La page les montre floutées à chaque visite, et tu peux les remettre quand tu veux.
 
+**Verrou des Privées.** En option, dans Réglages, Cet appareil. Le flou ne s'enlève qu'avec l'empreinte ou le visage de l'appareil, ou le mot de passe de ton compte DSM, redemandé après 5 minutes sans rien faire. L'app doit être ouverte en https. C'est une protection pour un écran laissé ouvert : elle ne chiffre pas les fichiers.
+
 <p align="center"><img src="docs/privees.jpg" width="820" alt="Privées, floutées à chaque visite"><br><em>Privées, floutées à chaque visite</em></p>
 
 **Où sont les fichiers.** Au départ, ils ne bougent pas : les photos sont masquées dans SyPhotos, mais restent visibles dans DSM pour qui a accès au dossier. Une option les déplace dans ton espace personnel, hors du dossier commun.
@@ -213,6 +215,8 @@ Coupé au départ : Réglages, Télévision.
 
 **Nouveautés en direct.** Les photos ajoutées apparaissent dans l'app ouverte, sans la recharger ni perdre ta place.
 
+**Analyse en direct.** Dans Réglages, Analyse, un radar montre la photo en cours et les dernières passées, avec l'avancement, le temps restant et ce qui a été trouvé. Une photo privée, à vérifier ou pas encore contrôlée y reste sous un cadenas. Les fichiers illisibles sont listés, à réessayer ou à écarter.
+
 **L'envoi reste celui de Synology.** L'app Synology Photos continue d'envoyer tes photos. SyPhotos peut ensuite les copier dans la photothèque commune, par année et par mois, puis vider le dossier du téléphone après relecture de chaque copie. Les photos à vérifier attendent ta réponse.
 
 **Tags et dates dans les fichiers.** Pour que d'autres logiciels les lisent, l'app peut les écrire dans les JPEG, sans recompresser l'image. Chaque original est gardé et tout peut être remis comme avant.
@@ -270,9 +274,28 @@ Seules les photos copiées des téléphones sont renommées, sauf si tu demandes
 
 Le premier passage est long : de quelques heures à plusieurs jours selon le NAS et le nombre de photos. Il reprend où il en était.
 
+### Aller plus vite avec ton ordinateur
+
+Si ton NAS est lent, ton ordinateur peut faire l'analyse à sa place, avec son **processeur** ou sa **carte graphique**. C'est facultatif, sous Windows, Mac ou Linux. L'app le propose quand le NAS en a encore pour plus de deux heures, et te guide dans Réglages, Analyse.
+
+1. Active SSH dans DSM : Panneau de configuration, Terminal et SNMP. Ton compte doit être administrateur.
+2. Installe Python si besoin (3.13 conseillé sous Windows).
+3. Télécharge l'outil depuis l'app : il est déjà réglé pour ton NAS.
+4. Colle la commande affichée dans PowerShell ou dans le Terminal. La première fois, l'outil demande ton accord pour télécharger ses bibliothèques, environ 150 Mo (3 Go avec une carte NVIDIA sous Linux).
+5. Quand c'est fini, coupe SSH.
+
+- **Carte graphique** : NVIDIA, AMD ou Intel sous Windows (DirectML), NVIDIA sous Linux, puce Apple sur Mac. Chaque modèle est essayé au démarrage. La carte n'est gardée que si elle est plus rapide et donne le même résultat ; sinon le processeur prend le relais.
+- **Mêmes modèles, mêmes résultats** que sur le NAS. Pendant ce temps, le NAS n'analyse pas en double et continue le reste.
+- **Tu peux arrêter quand tu veux** : ce qui est fait est gardé.
+- **Vie privée** : les aperçus passent du NAS à ton ordinateur, chiffrés par SSH, et n'y sont pas gardés. Ton mot de passe est demandé par SSH, l'outil ne le voit pas.
+- **N'ouvre jamais le port SSH sur ta box.** Reste sur le même réseau que le NAS.
+- Pour tout retirer de l'ordinateur, lance la même commande avec `--effacer`.
+
+Le NAS doit quand même avoir un processeur 64 bits : c'est lui qui range les résultats et regroupe les visages.
+
 ## Installation
 
-Ni SSH, ni ligne de commande, ni droits root.
+Ni SSH, ni ligne de commande, ni droits root. SSH ne sert que si tu choisis l'[aide de ton ordinateur](#aller-plus-vite-avec-ton-ordinateur).
 
 1. Dans DSM, active le service d'accueil des utilisateurs : Panneau de configuration, Utilisateur et groupe, Avancé.
 2. Télécharge le fichier `.spk` depuis la page [Releases](../../releases).
@@ -307,7 +330,7 @@ Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager 
 
 ## Vie privée
 
-- Toute l'analyse se fait sur le NAS. Aucune photo, aucun nom, aucune statistique n'est envoyée.
+- Toute l'analyse se fait chez toi : sur le NAS, ou sur ton ordinateur si tu le choisis. Aucune photo, aucun nom, aucune statistique n'est envoyée sur Internet.
 - Seule exception, coupée au départ et décidée par toi : les photos que tu mets dans un [lien](#partager-par-lien-sans-compte). Elles sont chiffrées sur ton NAS et déchiffrées chez ton invité. Si tu choisis Tailscale, elles passent par ses relais, qui ne peuvent pas les lire. Aucune trace des visites n'est gardée par SyPhotos.
 - La clé d'un lien reste sur ton NAS tant qu'il est actif. Elle est effacée à l'arrêt, et n'est jamais copiée dans les sauvegardes de tes réponses.
 - Internet sert seulement à télécharger les bibliothèques, les modèles et la liste des villes, depuis PyPI, GitHub, Hugging Face et GeoNames, et à chercher les mises à jour sur GitHub une fois par jour. Cette recherche n'envoie rien sur toi ni sur tes photos ; elle se coupe dans Réglages, Installation.
@@ -323,6 +346,7 @@ Pour montrer seulement quelques photos, sélectionne-les et choisis « Partager 
 - Un fichier déplacé ou renommé par SyPhotos peut sortir des albums de Synology Photos.
 - Certaines vidéos anciennes (AVI, WMV) ne se lisent pas dans le navigateur.
 - La préparation des vidéos allégées a été essayée sur un Mac, pas encore sur un vrai NAS.
+- L'aide de l'ordinateur a été essayée sur un Mac, avec un NAS simulé et des images fabriquées. Windows, Linux, les cartes NVIDIA, AMD et Intel et une vraie connexion SSH vers un NAS n'ont pas encore été essayés.
 - Le parcours avec Tailscale suit sa documentation, mais n'a pas encore été essayé sur un vrai NAS. Funnel est encore en bêta chez Tailscale.
 - Le partage par lien a été essayé sur un Mac, avec de vrais navigateurs et des attaques simulées, pas encore sur un NAS avec cette version publique. Il n'a pas été audité par un spécialiste.
 - L'application Android TV a été essayée sur un appareil virtuel, pas encore sur une vraie télévision.
