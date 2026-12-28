@@ -207,6 +207,84 @@ T('le propriétaire ne la voit plus nulle part', sien not in json.dumps(J('priva
 B.ecrit('moi.json', dict(priv={sien: 0}), Z)
 passe()
 T('et la remet en commun', os.path.exists(R + sien))
+# Photos privées partagées une à une
+recu = lambda h: [e[0] for e in J('prives-recus.json', h)['l']] if os.path.exists(h + '/prives-recus.json') else []
+poses = lambda h: sorted(os.path.relpath(d + '/' + f, h + '/Partagé avec moi') for d, _, F in os.walk(h + '/Partagé avec moi') for f in F)
+co(prete={priv: ['zoe']})
+passe()
+T('partage de privées coupé au départ', not recu(Z) and not poses(Z) and 'pretables' not in J('corrections.json', Z))
+co(settings=dict(pretPriv=1))
+passe()
+p = Z + '/Partagé avec moi/proprio/2021/noire.jpg'
+T('la photo choisie, et elle seule', recu(Z) == [priv] and poses(Z) == ['proprio/2021/noire.jpg'] and open(p, 'rb').read() == open(R + priv, 'rb').read(), (recu(Z), poses(Z)))
+T('jamais dans la photothèque du proche', priv not in cles(Z) and 'noire' not in json.dumps([J(n, Z) for n in ('index.json', 'corrections.json', 'recents.json')]) and J('corrections.json', Z)['pretables'] == ['proprio'])
+i0 = os.stat(p).st_ino
+passe()
+T('second passage : rien de refait', os.stat(p).st_ino == i0)
+co(prete={priv: ['leo', 'inconnu', '../x', 'zoe'], autre: ['zoe']})
+passe()
+T('refusé : compte fermé, inconnu, photo non privée', recu(Z) == [priv] and not os.path.exists(R + '/homes/leo/SyPhotos') and not os.path.exists(R + '/homes/inconnu'))
+co(settings=dict(rangePrive=1))
+passe()
+T('photo sortie du dossier commun : toujours partagée', not os.path.exists(R + priv) and recu(Z) == [priv] and os.path.exists(p))
+co(settings=dict(rangePrive=0), reviews={priv: 'ok'})
+passe()
+T('remise en commun : copie retirée', recu(Z) == [] and poses(Z) == [] and not os.path.exists(Z + '/Partagé avec moi'))
+co(reviews={priv: 'private', sien: 'private'}, prete={priv: ['zoe'], sien: ['leo'], autre: None}, partage={'leo': dict(m='tout')})
+passe()
+K = R + '/homes/leo/SyPhotos'
+T('la photo d’un proche n’est pas partagée plus loin', recu(K) == [] and next(i[5] for i in J('index.json')['items'] if i[4] == sien) == ['zoe'], recu(K))
+co(settings=dict(rangePrive=1))
+passe()
+T('et l’app sait à qui elle est, même rangée à part', recu(K) == [] and J('private.json')['de'].get(sien) == 'zoe', J('private.json')['de'])
+co(prete={sien: ['zoe']})
+passe()
+T('mais peut lui être montrée', set(recu(Z)) == {priv, sien}, recu(Z))
+co(reviews={sien: 'ok'}, prete={sien: None}, settings=dict(rangePrive=0))
+passe()
+B.ecrit('moi.json', dict(priv={sien: dict(p='x')}, prete={sien: ['leo', 'proprio'], priv: ['leo'], autre: ['leo']}), Z)
+passe()
+passe()
+T('un proche partage la sienne, pas celles des autres', recu(K) == [sien] and recu(D) == [sien], (recu(K), recu(D)))
+open(Z + '/moi.json', 'w').write('{"priv":')
+co(prete={priv: None})
+passe()
+T('réponse illisible : ses partages ne bougent pas, les autres s’arrêtent', recu(K) == [sien] and recu(Z) == [], (recu(K), recu(Z)))
+perso = K + '/Partagé avec moi/à moi.txt'
+open(perso, 'w').write('z')
+B.ecrit('moi.json', dict(priv={sien: dict(p='x')}, prete={sien: ['leo', 'proprio']}), Z)
+co(settings=dict(pretPriv=0))
+passe()
+T('réglage coupé : copies retirées, ses propres fichiers gardés', not recu(K) and not recu(D) and poses(K) == ['à moi.txt'] and not poses(D), (poses(K), poses(D)))
+co(settings=dict(pretPriv=1), prete={priv: ['zoe']})
+passe()
+T('réglage remis : choix gardés', recu(K) == [sien] and recu(Z) == [priv])
+co(partage={'zoe': dict(m='lui', p='x'), 'leo': None})
+passe()
+T('accès réduit ou fermé : tout est retiré', not recu(Z) and not poses(Z) and not recu(K) and recu(D) == [], (recu(Z), recu(K), recu(D)))
+co(partage={'zoe': dict(m='tout')}, settings=dict(pretPriv=0), prete={priv: None}, reviews={priv: 'ok'})
+passe()
+B.ecrit('moi.json', dict(priv={sien: 0}), Z)
+passe()
+T('tout revenu comme avant', os.path.exists(R + sien) and os.path.exists(R + priv))
+# Fichiers de téléphone : arrivés en entier ?
+import struct
+bx = lambda t, b: struct.pack('>I4s', 8 + len(b), t) + b
+HE, MO, t1, E1 = bx(b'ftyp', b'heic') + bx(b'meta', b'm' * 99) + bx(b'mdat', b'z' * 5000), bx(b'ftyp', b'qt  ') + bx(b'mdat', b'z' * 9000) + bx(b'moov', b'm' * 200), time.time(), tempfile.mkdtemp(prefix='syphotos-')
+
+
+def pose(n, b, age):
+    open(E1 + '/' + n, 'wb').write(b)
+    return E1 + '/' + n, t1 - age
+
+
+mu = lambda *L: {os.path.basename(q) for q in fichiers.mures(dict(pose(*x) for x in L))}
+en = lambda n, b: fichiers.entier(pose(n, b, 0)[0])
+T('entier : oui, coupé, inconnu', en('a.heic', HE) is True and en('a.heic', HE[:-900]) is False and en('a.mov', MO[:-208]) is False and en('a.mov', MO) is True and en('a.jpg', b'\xff\xd8abc\xff\xd9') is True and en('a.png', b'abc') is None)
+T('une minute si complète, sinon cinq', mu(('b.heic', HE, 70)) == {'b.heic'} and not mu(('b.heic', HE, 50)) and not mu(('b.mov', MO[:-50], 120)) and mu(('b.mov', MO[:-50], 310)) == {'b.mov'})
+T('Live Photo : photo et clip ensemble', not mu(('c.heic', HE, 200), ('c.mov', MO[:-50], 120)) and mu(('c.heic', HE, 200), ('c.mov', MO, 120)) == {'c.heic', 'c.mov'})
+T('envoi en cours dans le dossier : attend', not mu(('d.heic', HE, 90), ('e.heic', HE, 5)) and mu(('d.heic', HE, 310), ('e.heic', HE, 5)) == {'d.heic'})
+shutil.rmtree(E1)
 co(settings=dict(partageOk=0))
 passe()
 T('accès refermé : données retirées', not os.path.exists(Z + '/index.json') and not os.path.exists(Z + '/Photos'))
