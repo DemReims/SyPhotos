@@ -1,8 +1,8 @@
 #!/bin/sh
-# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans service ni droits particuliers.   sh paquet/construire.sh 0.3.1-0005
+# Construit dist/SyPhotos-<version>.spk : paquet DSM 7.2, sans service ni droits particuliers.   sh paquet/construire.sh 0.4.0-0006
 set -e
 cd "$(dirname "$0")/.."
-V=${1:-0.3.1-0005}
+V=${1:-0.4.0-0006}
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 export COPYFILE_DISABLE=1
