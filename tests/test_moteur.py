@@ -267,6 +267,92 @@ passe()
 B.ecrit('moi.json', dict(priv={sien: 0}), Z)
 passe()
 T('tout revenu comme avant', os.path.exists(R + sien) and os.path.exists(R + priv))
+# Mises à jour : un faux GitHub, un vrai paquet construit ici
+import hashlib, io, tarfile, threading, http.server, maj
+
+
+def paquet(v, nom='SyPhotos', dsm_='7.2-64570', abime=0):
+    b, corps = io.BytesIO(), b'contenu'
+    with tarfile.open(fileobj=b, mode='w') as t:
+        for f, d in (('INFO', f'package="{nom}"\nversion="{v}"\nos_min_ver="{dsm_}"\nchecksum="{hashlib.md5(corps).hexdigest()}"\n'.encode()), ('package.tgz', corps + b'x' * abime)):
+            i = tarfile.TarInfo(f)
+            i.size = len(d)
+            t.addfile(i, io.BytesIO(d))
+    return b.getvalue()
+
+
+SERT, VUS = {}, []
+
+
+class Hub(http.server.BaseHTTPRequestHandler):
+    def log_message(s, *a):
+        pass
+
+    def do_GET(s):
+        VUS.append(s.path)
+        b = SERT.get(s.path)
+        s.send_response(200 if b is not None else 404)
+        s.end_headers()
+        s.wfile.write(b or b'')
+
+
+hub = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Hub)
+threading.Thread(target=hub.serve_forever, daemon=True).start()
+H_ = f'http://127.0.0.1:{hub.server_address[1]}/'
+maj.ADR, maj.LIENS, maj.installee = H_ + 'liste', H_ + 'd/', lambda: '0.9.0-0009'
+
+
+def sortie(v, b, **k):
+    c, n = v.split('-')[0], f'SyPhotos-{v}.spk'
+    SERT[f'/d/v{c}/{n}'] = b
+    return {**dict(tag_name='v' + c, draft=False, published_at='2027-01-05T10:00:00Z', body='Intro\n\n- **Un** `deux`\n- trois\n\n### Installer\n- non', assets=[dict(name='SyPhotosTV.apk', digest='sha256:' + 'a' * 64, size=5, browser_download_url=H_ + 'x'), dict(name=n, size=len(b), digest='sha256:' + hashlib.sha256(b).hexdigest(), browser_download_url=f'{H_}d/v{c}/{n}')]), **k}
+
+
+def cherche(*L, **r):
+    SERT['/liste'] = json.dumps(L).encode()
+    VUS.clear()
+    if not r.pop('garde', 0):
+        B.ecrit('ia/maj.json', {**B.lit('ia/maj.json', {}), 't': 0})
+    maj.main({**B.reglages({}), **r})
+    return B.lit('ia/maj.json', {})
+
+
+pret_ = lambda: sorted(os.listdir(D + '/maj')) if os.path.isdir(D + '/maj') else []
+m9, m10 = sortie('0.9.0-0009', paquet('0.9.0-0009')), sortie('0.10.0-0010', paquet('0.10.0-0010'))
+e = cherche(m9)
+T('déjà à jour : rien de préparé', 'n' not in e and not pret_() and e['v'] == '0.9.0-0009', e)
+e = cherche(m9, m10, sortie('0.11.0-0011', paquet('0.11.0-0011'), draft=True))
+T('la plus récente publiée est prête', e.get('n') == '0.10.0-0010' and e.get('f') == 'maj/SyPhotos-0.10.0-0010.spk' and pret_() == ['SyPhotos-0.10.0-0010.spk'] and 'err' not in e, e)
+T('nouveautés en texte simple', e['notes'] == ['Un deux', 'trois'] and e['date'] == '2027-01-05', e['notes'])
+cherche(m10, garde=1)
+T('une recherche par jour', not VUS, VUS)
+cherche(m10, garde=1, majGo=5)
+T('sauf demande, sans retélécharger', VUS == ['/liste'], VUS)
+e = cherche()
+T('version retirée : paquet effacé', 'n' not in e and not pret_())
+faux = json.loads(json.dumps(m10))
+faux['assets'][1]['digest'] = 'sha256:' + '0' * 64
+e = cherche(faux)
+T('empreinte différente : refusé', e.get('n') and 'f' not in e and 'empreinte' in e['err'] and not pret_(), e)
+for nom_, x_ in (('autre paquet', paquet('0.10.0-0010', 'Autre')), ('autre version', paquet('9.9.9-0001')), ('contenu abîmé', paquet('0.10.0-0010', abime=3))):
+    e = cherche(sortie('0.10.0-0010', x_))
+    T(nom_ + ' : refusé', 'f' not in e and e.get('err') and not pret_(), e)
+ail = json.loads(json.dumps(m10))
+ail['assets'][1]['browser_download_url'] = 'https://exemple.fr/SyPhotos-0.10.0-0010.spk'
+T('adresse étrangère au projet : ignorée', 'n' not in cherche(ail) and len(VUS) == 1)
+maj.dsm = lambda: (7, 2, 72806)
+e = cherche(sortie('0.10.0-0010', paquet('0.10.0-0010', dsm_='7.3-80000')))
+T('DSM trop ancien : signalé', e.get('dsm') == '7.3-80000' and e.get('f'), e)
+e = cherche(sortie('0.10.0-0010', paquet('0.10.0-0010')))
+T('DSM suffisant', e.get('f') and 'dsm' not in e, e)
+SERT.clear()
+B.ecrit('ia/maj.json', {**e, 't': 0})
+maj.main(B.reglages({}))
+e = J('ia/maj.json')
+T('sans réseau : ce qui était prêt reste proposé', e.get('err') and e.get('n') == '0.10.0-0010' and pret_(), e)
+cherche(maj=0)
+T('réglage coupé : rien cherché, rien gardé', not VUS and not pret_() and not os.path.exists(D + '/ia/maj.json'))
+hub.shutdown()
 # Fichiers de téléphone : arrivés en entier ?
 import struct
 bx = lambda t, b: struct.pack('>I4s', 8 + len(b), t) + b

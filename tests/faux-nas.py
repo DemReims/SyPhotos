@@ -2,7 +2,7 @@
    python3 tests/faux-nas.py web 3000 8765          puis http://127.0.0.1:8765/SyPhotos/
    python3 tests/faux-nas.py web 3000 8765 neuf     premier lancement, avec l'assistant
    python3 tests/faux-nas.py web 0 8765 <dossier SyPhotos>   données écrites par le moteur (fabrique.py) ou de démonstration (demo.py)"""
-import http.server,json,urllib.parse as U,os,random,re,sys,struct,time,zlib
+import http.server,hashlib,json,urllib.parse as U,os,random,re,sys,struct,time,zlib
 W=sys.argv[1];random.seed(3);NB=int(sys.argv[2]) or 400;MODE=sys.argv[4] if len(sys.argv)>4 else '';MOI=os.path.basename(os.path.dirname(MODE.rstrip('/'))) if MODE not in('','neuf') else 'camille';items=[];faces={};EV=['Noël','Vacances','Anniversaire','Plage','']
 for n in range(NB):
     y=2005+n*21//NB;m=random.randint(1,12);e=EV[n//40%5];p=f'{y}/{y}-{m:02}{" "+e if e else ""}/f{n}.jpg';o='/photo/'+p;items.append([p,f'{y}-{m:02}-{random.randint(1,28):02}T12:00:00',1,1000+n,o])
@@ -32,6 +32,7 @@ def tv():
         if n%97==5:i[0]=i[0][:-3]+'mp4';i[4]='/photo/'+i[0]   # quelques vidéos
     return tele.compact({**{k:F[k] for k in('people.json','tags.json','lieux.json','animaux.json','objets.json')},'index.json':dict(root='/photo/',items=I),'corrections.json':{**COR,'pets':{'g1':'Moka'},'albums':{'a':dict(n='Mon album',t=1,p={i[4]:1 for i in I[5:300:7]})}}},[i[4] for i in I[2:400:9]],['p6'],film)[0]
 if NB>=400 and MODE=='':F['tv.json']=tv();F['ecrans.json']=dict(v=1,stop=1);F['ia/tele-etat.json']=dict(camille=dict(sig=[],visibles=len(F['tv.json']['p'])))
+PAQ=b'faux paquet '*5000;DSM={};SPK=dict(envois=0)   # mise à jour depuis l'app : réponses voulues du faux DSM, et ce qu'il a reçu
 PANNE={};UP={};MT={};ECH=[0];PROCHE={};QUI=[MOI]   # envois reçus, dates des fichiers, pannes voulues, moi.json, compte connecté : réglés par /__pose pendant les essais
 def png(s):
     c=bytes((zlib.crc32(s.encode())>>k)&255 for k in(0,8,16));raw=(b'\0'+c*60)*40;ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',60,40,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
@@ -44,13 +45,23 @@ class H(http.server.BaseHTTPRequestHandler):
         b=s.rfile.read(int(s.headers['content-length']))
         if s.path.startswith('/__pose'):
             n=s.path.split('=')[1];d=json.loads(b)
-            if n=='efface':[UP.pop(k,None) for k in d]
+            if n=='dsm':DSM.clear();DSM.update(d);SPK.update(installe='') if 'version' in d else None
+            elif n=='efface':[UP.pop(k,None) for k in d]
             elif n=='echec':ECH[0]=d
             elif n=='panne':PANNE.update(d)   # {fichier: nombre de lectures ratées}
             elif n=='qui':QUI[0]=d;COR.update(membres=[MOI],ajout=1)
             elif n=='corrections.json':COR.update(d)
             else:F[n]=d
             MT[n]=MT.get(n,1)+1;return s.out(dict(success=True))
+        if 'Core.Package.Installation' in s.path:
+            if DSM.get('erreur'):return s.out(dict(success=False,error=dict(code=DSM['erreur'])))
+            SPK['envois']+=1;SPK['recu']=hashlib.sha256(b.split(b'name="file"',1)[1].split(b'\r\n\r\n',1)[1].rsplit(b'\r\n--',1)[0]).hexdigest();return s.out(dict(success=True,data=dict(id='Autre' if DSM.get('autre') else 'SyPhotos',version='0.6.0-0008',task_id='@SYNOPKG_UPLOAD_1',codesign_error=4532)))
+        if b'Core.Package.Installation' in b[:200]:
+            q=dict(U.parse_qsl(b.decode()));SPK.update(tache=q.get('task_id'),type=q.get('type'))
+            if DSM.get('refus'):return s.out(dict(success=False,error=dict(code=DSM['refus'])))
+            if not DSM.get('bloque'):SPK['installe']='0.6.0-0008'
+            if DSM.get('coupe'):s.close_connection=True;return s.connection.close()   # DSM redémarre son serveur web
+            return s.out(dict(success=True,data={}))
         if b'/A trier' in b[:400]:
             if ECH[0]:ECH[0]-=1;return s.out(dict(success=False,error=dict(code=407)))
             n=re.search(rb'filename="([^"]+)"',b)[1].decode();c=b.split(b'filename="',1)[1].split(b'\r\n\r\n',1)[1].rsplit(b'\r\n--',1)[0];t=int(re.search(rb'name="mtime"\r\n\r\n(\d+)',b)[1])
@@ -65,6 +76,9 @@ class H(http.server.BaseHTTPRequestHandler):
         s.out(dict(success=True))
     def do_GET(s):
         u=U.urlparse(s.path);q=dict(U.parse_qsl(u.query));a=q.get('api','')
+        if u.path=='/__recu':return s.out(dict(SPK,sha=hashlib.sha256(PAQ).hexdigest(),taille=len(PAQ)))
+        if a.endswith('Download') and '/SyPhotos/maj/' in q['path']:return s.out(PAQ,'application/octet-stream')
+        if u.path=='/SyPhotos/index.html' and SPK.get('installe'):return s.out(open(os.path.join(W,'index.html'),'rb').read().replace(b'app.js"',b'app.js?v='+SPK['installe'].encode()+b'"'),'text/html')
         if u.path.startswith('/SyPhotos/'):
             f=u.path[10:] or 'index.html';p=os.path.join(W,f)
             return s.out(open(p,'rb').read(),{'html':'text/html','js':'text/javascript','css':'text/css','json':'application/json','bin':'application/octet-stream'}.get(f.rsplit('.',1)[-1],'image/png')) if os.path.isfile(p) and '..' not in f else s.out(b'',c=404)
