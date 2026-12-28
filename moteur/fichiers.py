@@ -1,7 +1,7 @@
 """Seul module qui agit sur les photos de l'utilisateur. Chaque action est coupée au départ et s'active dans les réglages :
    importTel (copier les photos des téléphones), videPerso (retirer du dossier du téléphone ce qui est copié et vérifié),
    rangePrive (sortir les photos privées du dossier commun), inscrAuto (écrire tags et dates dans les JPEG, original gardé)."""
-import collections as C, filecmp, hashlib, os, re, shutil, time
+import collections as C, filecmp, hashlib, os, re, shutil, struct, time
 import base as B, lecture
 
 PRIV, ORIG = 'Photos privées', 'Originaux'
@@ -21,10 +21,56 @@ def sans_apercu(p):
     shutil.rmtree(f'{os.path.dirname(p)}/@eaDir/{os.path.basename(p)}', ignore_errors=True)
 
 
+def entier(q):
+    """Le fichier est-il arrivé en entier ? True ou False d'après sa structure ; None si le format ne permet pas de le dire."""
+    e = B.ext(q)
+    try:
+        n = os.path.getsize(q)
+        with open(q, 'rb') as f:
+            if e in ('.jpg', '.jpeg'):
+                f.seek(max(0, n - 2))
+                return True if f.read(2) == b'\xff\xd9' else None   # certains appareils ajoutent des données après la fin
+            if e not in ('.mov', '.mp4', '.m4v', '.heic', '.heif'):
+                return None
+            o, T = 0, set()
+            while o < n:   # blocs successifs : le dernier doit finir exactement avec le fichier
+                f.seek(o)
+                h = f.read(16)
+                if len(h) < 8:
+                    return False
+                z, t = struct.unpack('>I4s', h[:8])
+                if z == 1:
+                    if len(h) < 16:
+                        return False
+                    z = struct.unpack('>Q', h[8:])[0]
+                if z < 8:
+                    return None
+                T.add(t)
+                o += z
+            return o == n and bool(T & {b'moov', b'meta'})
+    except OSError:
+        return False
+
+
+def mures(X):
+    """{fichier: heure d'arrivée} -> ceux qu'on peut copier : une minute après leur arrivée s'ils sont entiers et si rien n'arrive plus dans leur dossier, sinon cinq minutes.
+    La photo et le clip d'une Live Photo partent ensemble : séparés, ils n'auraient plus le même nom."""
+    t, der, G = time.time(), {}, C.defaultdict(list)
+    for q, a in X.items():
+        d = os.path.dirname(q)
+        der[d] = max(der.get(d, 0), a)
+        G[B.tronc(q)].append(q)
+
+    def ok(q):
+        a = t - X[q]
+        return a > 300 or a > 60 and t - der[os.path.dirname(q)] > 20 and entier(q) is True
+    return {q for g in G.values() if all(map(ok, g)) for q in g}
+
+
 def arrivees(cf, r, co, age=None):
     """Fichiers à copier dans la photothèque : envois des téléphones, et dépôts manuels dont la réponse est « Pour tous ».
     {clé: (chemin, taille, date, chemin réel)}. age : secondes depuis le dernier changement, pour ne pas prendre un envoi en cours."""
-    im, L = B.lit('ia/importes.json', {}), {}
+    im, L, tel = B.lit('ia/importes.json', {}), {}, {}
     rv = co.get('reviews') or {}
     for u in dict.fromkeys([cf['proprietaire'], *cf['comptes'], *(co.get('partage') or {})]):
         if '/' in u or u[0] == '.':
@@ -48,9 +94,16 @@ def arrivees(cf, r, co, age=None):
                         k.encode('utf8')
                     except (OSError, UnicodeEncodeError):
                         continue
-                    if s.st_size and time.time() - max(s.st_mtime, s.st_ctime) > (age if age is not None else 0 if B.RACINE else 20 if sous == DEPOT else 300) and (k not in im or im[k][0] != B.sig(s)):
-                        L[k] = (k.split('/', 4)[4], s.st_size, s.st_mtime_ns, x + '/' + f)
-    return L
+                    a = max(s.st_mtime, s.st_ctime)
+                    if not s.st_size or k in im and im[k][0] == B.sig(s):
+                        continue
+                    if age is None and sous != DEPOT and not B.RACINE:
+                        tel[x + '/' + f] = a
+                    elif time.time() - a <= (age if age is not None else 0 if B.RACINE else 20):
+                        continue
+                    L[k] = (k.split('/', 4)[4], s.st_size, s.st_mtime_ns, x + '/' + f)
+    pr = mures(tel)
+    return {k: x for k, x in L.items() if x[3] not in tel or x[3] in pr}
 
 
 def importe(L, photo, retenue):

@@ -7,8 +7,8 @@ import base as B
 import famille, fichiers
 
 TOUR, DUREE = 6, 3500
-REPONSES = ('reviews', 'albums', 'partage', 'cache')
-PROCHE = ('trash', 'dates', 'albums', 'names', 'faces', 'priv', 'avis')
+REPONSES = ('reviews', 'albums', 'partage', 'cache', 'prete')
+PROCHE = ('trash', 'dates', 'albums', 'names', 'faces', 'priv', 'avis', 'prete')
 
 
 def empreinte(x):
@@ -45,11 +45,11 @@ class Veille:
             L = [(p, s.lu(p)) for p, _ in m]
             if any(d is None and p.endswith('/corrections.json') for p, d in L):
                 return False   # écriture en cours : relu au tour suivant
-            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, [((d or {}).get('settings') or {}).get(k) for k in ('partageOk', 'tele', 'teleFilms')] if p.endswith('/corrections.json') else None) for p, d in L])
+            e = empreinte([(p, {k: (d or {}).get(k) for k in (REPONSES if p.endswith('/corrections.json') else PROCHE)}, [((d or {}).get('settings') or {}).get(k) for k in ('partageOk', 'tele', 'teleFilms', 'pretPriv')] if p.endswith('/corrections.json') else None) for p, d in L])
             if not debut and e != s.e:
                 s.a = t + 10   # laisse finir une série de réponses
             s.vu, s.e = m, e
-        if t - s.tel > 60:   # envois des téléphones et dépôts déjà acceptés
+        if t - s.tel > 30:   # envois des téléphones et dépôts déjà acceptés
             s.tel = t
             co = B.corrections()
             N = {(k, x[1], x[2]) for k, x in fichiers.arrivees(s.cf, B.reglages(co), co).items()}

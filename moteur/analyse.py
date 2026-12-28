@@ -153,7 +153,8 @@ def publie(A, L, cf, r, prive, rv=()):
             if v[0] >= 0 and v[0] < LV['low'][0] and v[1] < LV['low'][1] and A.juge and A.juge.soupconne(k):
                 v[0] = LV['low'][0]   # signalée par le seul juge : l'app doit la montrer aussi
             pr.append([k, *v, e['d'], e['ok'], e['s'], e['p']])
-    d = dict(root='/photo/', items=pr, scanned=vus, total=len(L), ou={k: e['ou'] for k, e in prive.items() if e.get('ou')})
+    de = B.lit('ia/deposants.json', {})
+    d = dict(root='/photo/', items=pr, de={x[0]: de[x[0]] for x in pr if de.get(x[0], cf['proprietaire']) != cf['proprietaire']}, scanned=vus, total=len(L), ou={k: e['ou'] for k, e in prive.items() if e.get('ou')})
     if d != B.lit('private.json'):
         B.ecrit('private.json', d)
     t = b''.join(bytes.fromhex(v[4]) for k in L for v in [A.J['image'].v(k)] if v)

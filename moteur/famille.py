@@ -76,6 +76,10 @@ def filtre(co, cf, u, mode, qui):
              albums={i: dict(n=str(a.get('n') or ''), t=a.get('t', 0), p=garde(a.get('p')), **({'par': a['par']} if a.get('par') else {})) for i, a in (co.get('albums') or {}).items() if isinstance(a, dict) and u in (a.get('u') or [])},
              miens={k: 1 for k, v in (co.get('nompar') or {}).items() if v[0] == u}, ou={k: e['ou'] for k, e in P.items() if e['u'] == u})
     c['membres'] = membres(co, cf, u)
+    import prives
+    z = prives.pretables(co, cf, u)
+    if z:
+        c['pretables'] = z   # photos privées : à qui il peut en montrer
     if mode != 'album':
         c['ajout'] = 1   # ses dépôts sont rangés dans la photothèque : l'app lui propose « + »
     if qui:
@@ -121,7 +125,7 @@ def controle(out, co, cf, u, mode, qui):
             Z.append(f'{n} : {len(k - vus)} photos en trop')
     if (set(c['tags']) | set(c['dates']) | {k for a in c['albums'].values() for k in a['p']}) - vus:
         Z.append('réponses sur des photos cachées')
-    x = {'cache', 'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar'} & set(c)
+    x = {'cache', 'reviews', 'trash', 'partage', 'settings', 'rejects', 'dups', 'tagno', 'favs', 'nompar', 'prete'} & set(c)
     if x:
         Z.append('réponses privées : ' + ', '.join(sorted(x)))
     return Z

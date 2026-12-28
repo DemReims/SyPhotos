@@ -9,7 +9,7 @@ import fcntl, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import analyse, famille, fichiers, inventaire, juge, modeles, nommage, sante, sauve, tele
+import analyse, famille, fichiers, inventaire, juge, modeles, nommage, prives, sante, sauve, tele
 
 HEURES = dict(matin=(7, 10), soir=(19, 23), nuit=(0, 6))
 
@@ -36,7 +36,7 @@ class Passage:
 
     def entretien(s, rapide=False):
         """Le petit travail régulier, fait aussi pendant une longue analyse."""
-        for nom, f in (('famille', lambda: famille.main(s.cf)), ('télévision', lambda: tele.main(s.cf))) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
+        for nom, f in (('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf))) if rapide else (('sauvegarde', sauve.main), ('famille', lambda: famille.main(s.cf)), ('photos privées partagées', lambda: prives.main(s.cf)), ('télévision', lambda: tele.main(s.cf)), ('surveillance', lambda: sante.main(s.cf))):
             try:
                 f()
             except Exception as e:   # une tâche secondaire en panne n'arrête pas les autres
