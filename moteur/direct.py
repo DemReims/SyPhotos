@@ -1,5 +1,5 @@
 """Veille entre deux passages : prend en compte en moins d'une minute ce qui vient d'être ajouté ou décidé dans l'app.
-   Ne décide de rien : lance seulement un passage court du moteur quand quelque chose a changé. Lancée par syphotos.py, un seul exemplaire, une heure au plus. Se coupe dans les réglages."""
+   Ne décide de rien : lance seulement un passage court du moteur quand quelque chose a changé. Lancée par syphotos.py, un seul exemplaire, prolongé d'heure en heure tant que la tâche planifiée passe. Se coupe dans les réglages."""
 import fcntl, hashlib, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,8 +17,17 @@ def empreinte(x):
 
 class Veille:
     def __init__(s, cf):
-        s.cf, s.vu, s.e, s.a, s.tel, s.faits = cf, None, None, 0, 0, set()
+        s.cf, s.vu, s.e, s.a, s.tel, s.faits, s.dem = cf, None, None, 0, 0, set(), {}
         s.tour(debut=True)
+
+    def demande(s):
+        """« Analyser maintenant », « Relancer » ou « Réessayer » vient d'être touché dans l'app : vrai une seule fois par demande."""
+        r = B.corrections().get('settings') or {}
+        e = B.lit('ia/etat.json', {})
+        d = {k: r.get(k) or 0 for k in ('iaGo', 'iaVis', 'illRe')}
+        neuf = any(d[k] and d[k] != s.dem.get(k) and d[k] != e.get(z) for k, z in (('iaGo', 'go'), ('iaVis', 'vis'), ('illRe', 're')))
+        s.dem = d
+        return neuf
 
     def dates(s):
         L = [B.data() + '/corrections.json'] + [B.partage('homes') + f'/{u}/SyPhotos/moi.json' for u in famille.comptes(s.cf)]
@@ -76,8 +85,12 @@ def main():
         return
     os.nice(10)
     w, wl, fin, moi, dernier = Veille(cf), liens.Veille(), time.time() + DUREE, os.stat(__file__).st_mtime_ns, 0
-    while time.time() < fin:
+    while True:
         time.sleep(TOUR)
+        if time.time() > fin:   # se prolonge tant que la tâche planifiée existe : pas de trou entre deux veilles
+            if time.time() - B.lit('ia/vu.json', {}).get('t', 0) > 1200:
+                return
+            fin = time.time() + DUREE
         if not os.path.exists(__file__) or os.stat(__file__).st_mtime_ns != moi:   # app mise à jour ou retirée : laisse la place
             return
         try:
@@ -86,6 +99,10 @@ def main():
         except (OSError, ValueError) as e:
             B.dit('liens :', type(e).__name__)
         try:
+            if w.demande():   # passage complet, tout de suite
+                open(B.data() + '/ia/appel', 'w').close()
+                subprocess.run([sys.executable, '-B', B.ICI + '/syphotos.py'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                continue
             if not w.tour() or time.time() - dernier < 20:
                 continue
             w.cf = B.config() or w.cf

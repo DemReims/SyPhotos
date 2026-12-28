@@ -14,7 +14,7 @@ def boites(b, a, z):
 def heic(p):
     """Image HEIC -> tableau. Les tuiles sont assemblées en un petit flux HEVC, que cv2 sait décoder."""
     import cv2, numpy as np
-    b = open(p, 'rb').read(); I = lambda o, n: int.from_bytes(b[o:o + n], 'big')
+    b = p if isinstance(p, bytes) else open(p, 'rb').read(); I = lambda o, n: int.from_bytes(b[o:o + n], 'big')
     M = {t: (x, y) for t, x, y in boites(b, 0, len(b))}['meta']; B = {t: (x, y) for t, x, y in boites(b, M[0] + 4, M[1])}
     x = B['pitm'][0]; prim = I(x + 4, 4 if b[x] else 2)
     x, z = B['iinf']; T = {}
@@ -55,13 +55,16 @@ def heic(p):
             for _ in range(n): k = I(o, 2); flux.append(b'\0\0\0\1' + b[o + 2:o + 2 + k]); o += 2 + k
         d = data(i); o = 0
         while o + s < len(d): k = int.from_bytes(d[o:o + s], 'big'); flux.append(b'\0\0\0\1' + d[o + s:o + s + k]); o += s + k
-    with tempfile.NamedTemporaryFile(suffix='.hevc') as f:   # lisible par ce compte seul, effacé aussitôt
-        f.write(b''.join(flux)); f.flush(); c = cv2.VideoCapture(f.name, cv2.CAP_FFMPEG); F = []
+    f, t = tempfile.mkstemp(suffix='.hevc')   # lisible par ce compte seul, effacé aussitôt
+    try:
+        with os.fdopen(f, 'wb') as f: f.write(b''.join(flux))
+        c = cv2.VideoCapture(t, cv2.CAP_FFMPEG); F = []
         while len(F) <= len(tu):
             ok, g = c.read()
             if not ok: break
             F.append(g)
         c.release()
+    finally: os.unlink(t)
     if len(F) != len(tu): raise ValueError(f'{len(F)} tuiles lues sur {len(tu)}')
     im = np.vstack([np.hstack(F[r * C:(r + 1) * C]) for r in range(L)])[:H, :W]
     for t, u, _ in A.get(prim, []):

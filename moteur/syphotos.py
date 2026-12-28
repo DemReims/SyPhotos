@@ -9,7 +9,7 @@ import fcntl, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B
-import analyse, famille, fichiers, inventaire, juge, liens, maj, modeles, nommage, prives, sante, sauve, tele
+import analyse, famille, fichiers, inventaire, juge, liens, maj, modeles, nommage, ordi, prives, sante, sauve, tele
 
 HEURES = dict(matin=(7, 10), soir=(19, 23), nuit=(0, 6))
 
@@ -26,6 +26,8 @@ class Passage:
         s.r = B.reglages(s.co)
         s.T = {}
         s.v = maj.installee()
+        s.lot = dict(t0=time.time(), fait=0, visages=0, animaux=0, ecartees=0)
+        s.derniers = []
 
     def relit(s):
         s.cf, s.co = B.config() or s.cf, B.corrections()
@@ -113,6 +115,46 @@ class Passage:
                 A.juge = juge.avis(A, s.r)
                 s.publie(A, L, Q)
 
+    def illisibles(s, A, L):
+        """ia/illisibles.json : {clé: heure}. « Réessayer » dans l'app les remet dans la file ; sinon elles ne bloquent rien."""
+        av = B.lit('ia/illisibles.json', {})
+        d = {k: t for k, t in av.items() if k in L}
+        re = s.r.get('illRe') or 0
+        if re and re != s.et.get('re'):   # une seule fois par demande
+            s.note(re=re)
+            for k in d:
+                for j in A.journaux():
+                    j.ote(k)
+            d = {}
+        d.update({k: time.time() for k in A.rates if k in L and k not in d})
+        A.rates.clear()
+        if d != av:
+            A.flush()
+            B.ecrit('ia/illisibles.json', d)
+
+    def change(s):
+        """Vrai quand l'app a enregistré quelque chose depuis la dernière lecture."""
+        try:
+            m = os.stat(B.data() + '/corrections.json').st_mtime_ns
+        except OSError:
+            return False
+        av, s.T['cor'] = s.T.get('cor'), m
+        return av is not None and av != m
+
+    def montre(s, A, k, reste, vit, fait):
+        """Pour le radar de l'app, toutes les 3 secondes au plus : la photo en cours et les dernières passées."""
+        if time.time() - s.T.get('vu', 0) >= 3:
+            s.T['vu'] = time.time()
+            s.note(etape='analyse', cours=k if analyse.montrable(A, k, s.r) else '', derniers=s.derniers, lot=s.lot, reste=reste, faites=fait, **({'vit': vit} if vit else {}))
+
+    def passee(s, A, k):
+        v, a = analyse.trouve(A.vu)
+        s.lot['fait'] += 1
+        s.lot['visages'] += v
+        s.lot['animaux'] += a
+        s.lot['ecartees'] += int(analyse.signalee(A, k, s.r))
+        s.derniers = (s.derniers + [[k if analyse.montrable(A, k, s.r) else '', v, a]])[-12:]
+
     def appel(s):
         """La veille signale un ajout ou une réponse pendant une longue analyse."""
         try:
@@ -123,7 +165,7 @@ class Passage:
 
     def une_fois(s, rapide=False):
         A = analyse.Analyse()
-        s.note(debut=B.maintenant(), encours=1, erreur='', faites=0, reste=0)
+        s.note(debut=B.maintenant(), encours=1, erreur='', faites=0, reste=0, etape='preparation', cours='')
         s.appel()
         L = s.inventaire(A)
         Q = {}
@@ -131,7 +173,7 @@ class Passage:
         demande = bool(go) and go != s.et.get('go')
         actif = lambda: bool(s.cf['analyse']) and (demande or s.r['ia'] and heure(s.r))
         s.entretien(rapide)
-        if actif():
+        if actif() or ordi.recu():
             def avance(nom, n, t):
                 if time.time() - s.T.get('tel', 0) > 5:
                     s.T['tel'] = time.time()
@@ -146,16 +188,29 @@ class Passage:
                 A.juge = juge.avis(A, s.r) if 'intime' in Q and 'objets' in Q else None
         fait = 0
         while True:
+            Q = Q and analyse.quoi(s.cf, s.r)   # une recherche coupée ou ajoutée entre-temps
+            s.illisibles(A, L)
+            if Q and not rapide:
+                fait += ordi.prend(A, L, Q)   # résultats calculés par l'ordinateur de l'utilisateur
+            aide = ordi.vivant()
             if fichiers.importe(s.N, L, s.attend(A, Q)):   # ce qui a déjà une réponse n'attend pas la suite de l'analyse
                 L = s.inventaire(A)
             Qi = {k: v for k, v in Q.items() if k == 'intime'}
-            R = A.reste(s.N, Qi) + A.reste(L, Q) if Q else []
+            Rl = A.reste(L, Q) if Q else []
+            R = A.reste(s.N, Qi) + (Rl if not aide and actif() else []) if Q else []   # l'ordinateur s'occupe du reste
             total = len(L) + len(s.N)
-            s.note(reste=len(R), intimeFini=int('intime' not in Q or not any('intime' in x[2] for x in R)), nb=total)
+            s.note(reste=len(Rl if aide else R), intimeFini=int('intime' not in Q or not any('intime' in x[2] for x in Rl + R)), nb=total, aide=int(aide))
             t0, stop = time.time(), False
             if rapide:
                 R = R[:40]   # le reste attend le passage régulier
             for n, (k, x, parties) in enumerate(R):
+                if not aide and ordi.vivant():   # l'ordinateur vient d'arriver : il prend la suite
+                    break
+                if s.change():
+                    s.relit()
+                    if actif() and analyse.quoi(s.cf, s.r) != Q:
+                        break
+                s.montre(A, k, len(R) - n, round((time.time() - t0) / n, 2) if n >= 5 and not rapide else 0, fait)
                 if n % 20 == 0:
                     A.flush()
                     s.note(faites=fait, reste=len(R) - n, prog=progres(A, L, Q))
@@ -166,9 +221,15 @@ class Passage:
                         stop = True
                         break
                 fait += A.une(k, x, parties, Q, s.r)
+                s.passee(A, k)
             else:
                 stop = True
+                n = len(R)
+            if n >= 20 and not rapide:
+                s.note(vit=round((time.time() - t0) / n, 2))   # secondes par photo : l'app en déduit la durée restante
             A.flush()
+            s.illisibles(A, L)
+            s.note(cours='', etape='rangement', **(dict(derniers=s.derniers, lot=s.lot) if s.lot['fait'] else {}))
             if maj.installee() != s.v:   # l'app vient d'être mise à jour : la nouvelle version prend la suite
                 s.note(encours=0, fin=B.maintenant())
                 return fait
@@ -192,6 +253,7 @@ class Passage:
         if Q and (fait or relance or sg != s.et.get('sg')):
             import vision
             vision.libere()
+            s.note(etape='recherche')
             s.groupes(A, L, Q, relance)
         ret = s.r.get('inscrRetour', 0)
         ia = B.lit('ia/inscrire-auto.json', {})

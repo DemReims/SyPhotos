@@ -1,4 +1,4 @@
-"""Modèles d'analyse, sur le processeur du NAS. Aucune image ne quitte le NAS."""
+"""Modèles d'analyse, sur le processeur du NAS, ou sur l'ordinateur de l'utilisateur s'il le demande (ordi.py)."""
 import os
 import cv2, numpy as np, onnxruntime as ort
 import modeles as M
@@ -8,6 +8,7 @@ REF = np.array([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.
 PARTIES = {2: 'fesses', 3: 'poitrine', 4: 'sexe', 6: 'anus', 14: 'sexe'}
 ESPECES = {14: 'oiseau', 15: 'chat', 16: 'chien', 17: 'cheval', 18: 'mouton', 19: 'vache', 20: 'éléphant', 21: 'ours', 22: 'zèbre', 23: 'girafe'}
 COEURS = 2
+PAR = {}   # {modèle: où le calculer}, rempli seulement sur l'ordinateur de l'utilisateur
 _s = {}
 
 
@@ -18,7 +19,10 @@ def ses(n, fixe=None):
         o.log_severity_level = 3
         for k, v in (fixe or {}).items():
             o.add_free_dimension_override_by_name(k, v)
-        _s[n] = ort.InferenceSession(M.chemin(n + '.onnx'), o, providers=['CPUExecutionProvider'])
+        P = PAR.get(n, ['CPUExecutionProvider'])
+        if P[0] == 'DmlExecutionProvider':   # demandé par DirectML
+            o.enable_mem_pattern = False
+        _s[n] = ort.InferenceSession(M.chemin(n + '.onnx'), o, providers=P)
     return _s[n]
 
 

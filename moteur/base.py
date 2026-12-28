@@ -137,7 +137,7 @@ def fnv(k):
 class Journal:
     """Une ligne JSON par résultat : [clé, signature du fichier, valeur]. La dernière ligne l'emporte ; une ligne coupée par une extinction est ignorée."""
 
-    def __init__(s, nom):
+    def __init__(s, nom, seul=False):
         s.p = data() + '/ia/' + nom + '.jsonl'
         s.d = {}
         n = 0
@@ -153,6 +153,8 @@ class Journal:
                         s.d.pop(k, None)
                     else:
                         s.d[k] = (g, v)
+        if seul:   # lecture seule : un autre programme peut être en train d'écrire
+            return
         m = os.umask(0o077)
         if n > 2 * len(s.d) + 1000:
             with open(s.p + '.tmp', 'w', **UTF) as f:

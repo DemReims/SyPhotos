@@ -47,10 +47,11 @@ def teinte(k, im):
 class Analyse:
     PARTIES = ('visages', 'intime', 'animaux', 'objets', 'image')
 
-    def __init__(s):
-        s.J = {p: B.Journal(p) for p in s.PARTIES}
+    def __init__(s, seul=False):
+        s.J = {p: B.Journal(p, seul) for p in s.PARTIES}
         s.V = {}
         s.juge = None   # juge.Avis, quand il a assez appris
+        s.vu, s.rates = {}, set()   # dernier résultat, et fichiers que rien n'a pu ouvrir
 
     def vec(s, nom, dim):
         if nom not in s.V:
@@ -76,50 +77,84 @@ class Analyse:
 
     def une(s, k, x, parties, Q, r):
         """Analyse une photo ou une vidéo. Un fichier illisible est noté comme vu, sans résultat."""
-        import apercus, vision as W
-        g, p = '%d-%d|' % x[1:3], x[3]
-        photo = B.est_image(p)
+        import apercus
+        p = x[3]
         try:
-            I = [apercus.ouvre(p)] if photo else apercus.film(p)
+            I = [apercus.ouvre(p)] if B.est_image(p) else apercus.film(p)
         except OSError:
             return False   # fichier inaccessible pour l'instant : nouvel essai au prochain passage
         except Exception as e:   # fichier abîmé : il ne doit pas bloquer les autres
             B.dit('illisible :', B.ext(p), type(e).__name__)
             I = []
         I = [i for i in I if i is not None]
-        im = I[len(I) // 2] if I else None
-        h, w = im.shape[:2] if I else (1, 1)
-        v = {q: None for q in parties}
-        if I and 'intime' in v:
-            a, m, q = -1, 0, 'poitrine'
-            for i in I:
-                if 'image' in Q['intime']:
-                    a = max(a, W.entiere(i))
-                if 'nudenet' in Q['intime']:
-                    c, n = W.corps(i)
-                    m, q = max((m, q), (c, n))
-            v['intime'] = [round(a, 4), round(m, 4), q]
-        if I and 'visages' in v:
-            v['visages'] = []
-            mot = Q['visages'].split('-')[0]
-            for b, n, net, e in W.visages(im, mot, r['iaTaille'], r['iaPasses']):
-                f = hashlib.sha1(f'{k}|{x[1]}|{x[2]}|{b.round(2).tolist()}'.encode()).hexdigest()[:12]
-                v['visages'].append([f, [round(float(z), 4) for z in b], round(n, 3), round(net), s.vec('visages-' + mot, 512 if mot == 'insightface' else 128).met(e)])
-        if I and 'animaux' in v:
-            v['animaux'] = []
-            for esp, n, b in W.animaux(im):
-                if b[2] - b[0] >= 24 and b[3] - b[1] >= 24:
-                    f = hashlib.sha1(f'{k}|{x[1]}|{esp}|{b.round().tolist()}'.encode()).hexdigest()[:12]
-                    v['animaux'].append([f, esp, [round(float(z), 4) for z in b / [w, h, w, h]], round(n, 3), s.vec('animaux', 768).met(W.allure(im, b))])
-        if I and 'objets' in v:
-            v['objets'] = s.vec('objets', 768).met(W.contenu(im))
-        if I and 'image' in v:
-            import cv2
-            sg = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (32, 32), interpolation=cv2.INTER_AREA) if photo else None
-            v['image'] = [s.vec('signatures', 1024).met(sg.reshape(-1)) if photo else -1, round(w / h, 4), [round(float(z)) for z in im.reshape(-1, 3).mean(0)], mesure(im) if photo else None, teinte(k, im)]
-        for q, y in v.items():
-            s.J[q].met(k, g + Q[q], y)
+        s.vu = calcule(k, x[1], x[2], I, B.est_image(p), parties, Q, r)
+        s.garde(k, x, Q, s.vu)
+        if not I:
+            s.rates.add(k)
         return bool(I)
+
+    def garde(s, k, x, Q, v):
+        """Range un résultat : les empreintes dans leur fichier, le reste dans les journaux."""
+        g = '%d-%d|' % x[1:3]
+        for q, y in v.items():
+            if q == 'visages' and y:
+                mot = Q[q].split('-')[0]
+                y = [z[:-1] + [s.vec('visages-' + mot, 512 if mot == 'insightface' else 128).met(z[-1])] for z in y]
+            elif q == 'animaux' and y:
+                y = [z[:-1] + [s.vec('animaux', 768).met(z[-1])] for z in y]
+            elif q == 'objets' and y is not None:
+                y = s.vec('objets', 768).met(y)
+            elif q == 'image' and y:
+                y = [-1 if y[0] is None else s.vec('signatures', 1024).met(y[0])] + y[1:]
+            s.J[q].met(k, g + Q[q], y)
+
+
+def calcule(k, taille, date, I, photo, parties, Q, r):
+    """{partie: résultat} pour les images d'une photo ou d'une vidéo, empreintes comprises. N'écrit rien : sert aussi sur l'ordinateur de l'utilisateur (ordi.py)."""
+    import vision as W
+    im = I[len(I) // 2] if I else None
+    h, w = im.shape[:2] if I else (1, 1)
+    v = {q: None for q in parties}
+    if I and 'intime' in v:
+        a, m, q = -1, 0, 'poitrine'
+        for i in I:
+            if 'image' in Q['intime']:
+                a = max(a, W.entiere(i))
+            if 'nudenet' in Q['intime']:
+                c, n = W.corps(i)
+                m, q = max((m, q), (c, n))
+        v['intime'] = [round(a, 4), round(m, 4), q]
+    if I and 'visages' in v:
+        v['visages'] = []
+        for b, n, net, e in W.visages(im, Q['visages'].split('-')[0], r['iaTaille'], r['iaPasses']):
+            f = hashlib.sha1(f'{k}|{taille}|{date}|{b.round(2).tolist()}'.encode()).hexdigest()[:12]
+            v['visages'].append([f, [round(float(z), 4) for z in b], round(n, 3), round(net), e])
+    if I and 'animaux' in v:
+        v['animaux'] = []
+        for esp, n, b in W.animaux(im):
+            if b[2] - b[0] >= 24 and b[3] - b[1] >= 24:
+                f = hashlib.sha1(f'{k}|{taille}|{esp}|{b.round().tolist()}'.encode()).hexdigest()[:12]
+                v['animaux'].append([f, esp, [round(float(z), 4) for z in b / [w, h, w, h]], round(n, 3), W.allure(im, b)])
+    if I and 'objets' in v:
+        v['objets'] = W.contenu(im)
+    if I and 'image' in v:
+        import cv2
+        sg = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (32, 32), interpolation=cv2.INTER_AREA) if photo else None
+        v['image'] = [sg.reshape(-1) if photo else None, round(w / h, 4), [round(float(z)) for z in im.reshape(-1, 3).mean(0)], mesure(im) if photo else None, teinte(k, im)]
+    return v
+
+
+def montrable(A, k, r, v=None):
+    """Peut-on montrer cette photo dans le radar de l'app ? Jamais avant la fin de son contrôle, ni si le contrôle le plus prudent a un doute."""
+    if r['iaIntime'] == 'non':
+        return True
+    x = (v or {}).get('intime') or A.J['intime'].v(k)
+    return bool(x) and x[0] < LV['high'][0] and x[1] < LV['high'][1] and not (A.juge and A.juge.soupconne(k))
+
+
+def trouve(v):
+    """(visages, animaux) d'un résultat."""
+    return len(v.get('visages') or ()), len(v.get('animaux') or ())
 
 
 def signalee(A, k, r):
